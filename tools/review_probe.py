@@ -9,7 +9,8 @@ it was clicked and records what was under it, and does not press the button unde
 note, an empty one is dropped; typing stays in the note; pins keep their place when the window is resized; the PDF
 mark; saving merges with the file (done/reply from the file stay, a pin number taken there meanwhile is renumbered
 and later edits go to the renumbered pin) and backs it up; leaving with unsaved changes warns, and they survive a
-reload; ?static (screenshots, PDF) shows no review bar.
+reload; the colour pick (색) changes the whole deck at once, draws the measured charts again and saves itself;
+?static (screenshots, PDF) shows no review bar.
 """
 import argparse
 import json
@@ -166,6 +167,19 @@ def main():
         check("지난 의견 보기 shows them", e.ev("getComputedStyle(document.querySelector('.rv-pin.done')).display") == "block")
         e.ev("location.hash='#%d'" % k)
         time.sleep(0.4)
+
+        # colour preset: the whole deck at once, charts measured again, saved in review.js (reopening: tests/engine_probe.py)
+        root = "getComputedStyle(document.documentElement).getPropertyValue('--brand-1').trim().toUpperCase()"
+        opts = e.ev("[...document.querySelectorAll('#rvtheme option')].map(o => o.value)")
+        check("색 offers the presets (no 브랜드 without themes/brand.css)", opts == ["default", "mono", "navy", "warm", "sage"], opts)
+        e.ev("window.__rd = 0; (o => DECK_ENGINE.redraw = function () { __rd++; return o(); })(DECK_ENGINE.redraw)")
+        e.ev("(s => { s.value = 'navy'; s.dispatchEvent(new Event('change')); })(document.getElementById('rvtheme'))")
+        check("picking navy recolours at once", wait(lambda: e.ev(root) == "#131A27"), e.ev(root))
+        check("the charts are drawn again in the new colours", wait(lambda: e.ev("__rd") >= 1), e.ev("__rd"))
+        check("the pick saves by itself", wait(lambda: disk().get("theme") == "navy"), disk().get("theme"))
+        e.ev("(s => { s.value = 'default'; s.dispatchEvent(new Event('change')); })(document.getElementById('rvtheme'))")
+        check("기본 컬러 goes back to the engine's colours", wait(lambda: e.ev(root) == "#3B5B7A" and disk().get("theme") == "default"), (e.ev(root), disk().get("theme")))
+        check("the pins stay as they were", sorted(pins()) == [1, 2, 3, 4], sorted(pins()))
 
         # leaving while a change is not saved yet: a warning, and the change comes back
         saved = e.ev("__dir.e['review.js'].text")

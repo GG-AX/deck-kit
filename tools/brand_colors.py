@@ -272,6 +272,10 @@ def main():
         f.write_bytes(css(t, "from " + ", ".join(chosen)).encode("utf-8"))
         link_theme(html)
         print("wrote %s and linked it in %s" % (f, html.name))
+        rv = html.parent / "assets" / "review.js"
+        picked = re.search(r'"theme":\s*"([\w-]+)"', rv.read_text(encoding="utf-8")) if rv.exists() else None
+        if picked and picked.group(1) != "brand":   # the colour picked in the review bar wins over deck.html
+            print("note: the review bar's 색 is set to '%s' (assets/review.js) — pick 브랜드 there to see these colours" % picked.group(1))
     swatch(cands, t, root / "work" / "brand_colors.png")
     print("colour sample: %s" % (root / "work" / "brand_colors.png"))
 

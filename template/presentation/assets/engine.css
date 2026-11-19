@@ -448,6 +448,7 @@ video.ph{background:#000}
 .rv-bar label{display:flex;align-items:center;gap:5px;cursor:pointer;color:#D1D1D6}
 .rv-bar button,.rv-pop button{background:#3A3A3C;color:#fff;border:0;border-radius:4px;padding:6px 14px;font:inherit;cursor:pointer}
 .rv-bar #rvsv{background:#D1D1D6;color:#1C1C1E;font-weight:700}
+.rv-bar select{background:#3A3A3C;color:#fff;border:0;border-radius:4px;padding:4px 6px;font:inherit;cursor:pointer}
 .rv-bar #rvst{color:#AEAEB2}.rv-bar #rvst.dirty{color:#E8C27A}.rv-bar #rvst.ok{color:#9FD39B;font-weight:700}
 .rv-bar small{flex-basis:100%;text-align:center;color:#8E8E93;font-size:12px}
 .rv-pop{position:fixed;z-index:31;width:320px;display:none;background:#2C2C2E;color:#F2F2F4;border:1px solid #48484A;border-radius:8px;padding:12px 14px;font:14px 'Segoe UI','Malgun Gothic',sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.5)}

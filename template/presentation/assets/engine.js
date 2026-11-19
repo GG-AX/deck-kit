@@ -38,6 +38,7 @@
     "float f=fbm(p+r*1.5+vec2(t*0.4,-t*0.2));float ribbon=0.5+0.5*sin(p.y*3.+r.x*4.+uTime*0.25);ribbon=pow(ribbon,3.);" +
     "vec3 col=mix(NAVYDARK,DEEPSUB,smoothstep(0.2,0.8,f));col=mix(col,MAIN,ribbon*0.40*smoothstep(0.3,0.9,f));col=mix(col,LIGHTSUB,ribbon*0.12*pow(f,2.));" +
     "float vig=smoothstep(1.25,0.25,length(uv-0.5));col*=mix(0.5,1.0,vig);gl_FragColor=vec4(col,1.0);}";
+  var bgRecolor = null;
   function shader(c) {
     if (!c) return;
     var gl = c.getContext("webgl", { antialias: false });
@@ -46,9 +47,12 @@
     var pr = gl.createProgram();
     gl.attachShader(pr, cs(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, cs(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(pr); gl.useProgram(pr);
-    [["MAIN", "--bg-ribbon"], ["LIGHTSUB", "--bg-glow"], ["DEEPSUB", "--bg-mid"], ["NAVYDARK", "--bg-deep"]].forEach(function (u) {
-      gl.uniform3fv(gl.getUniformLocation(pr, u[0]), tokenRGB(u[1]));
-    });
+    bgRecolor = function () {   // read the tokens again after the colour preset changes
+      [["MAIN", "--bg-ribbon"], ["LIGHTSUB", "--bg-glow"], ["DEEPSUB", "--bg-mid"], ["NAVYDARK", "--bg-deep"]].forEach(function (u) {
+        gl.uniform3fv(gl.getUniformLocation(pr, u[0]), tokenRGB(u[1]));
+      });
+    };
+    bgRecolor();
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var a = gl.getAttribLocation(pr, "aPos"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -805,6 +809,30 @@
     var rd = JSON.parse(localStorage.getItem(RVDRAFT) || "null");
     if (rd && rd.pins) { rvEdits = rd; rvDirty = true; }
   } catch (e) {}
+
+  /* colour preset (review bar "색"): one of the theme files in assets/themes, or none = the engine's neutral colours.
+     The pick is saved in review.js ("theme"); nothing saved = the theme deck.html links. Swapping the <link> works from file://;
+     when the new file is in, the background reads its tokens again and the charts that measure colours are drawn again. */
+  var THEMES = [["brand", "브랜드"], ["default", "기본 컬러"], ["mono", "모노"], ["navy", "남색"], ["warm", "웜"], ["sage", "세이지"]];
+  var themeLink = document.querySelector('link[rel="stylesheet"][href*="themes/"]');
+  var hasBrand = !!themeLink && /themes\/brand\.css/.test(themeLink.getAttribute("href"));   // brand only for a deck that has its brand.css
+  function themeNow() { return themeLink && !themeLink.disabled ? (/themes\/([\w-]+)\.css/.exec(themeLink.getAttribute("href")) || [])[1] : "default"; }
+  function recolor() { if (!deck) return; if (bgRecolor) bgRecolor(); window.DECK_ENGINE.redraw(); }   // before init() the charts are not drawn yet
+  function setTheme(id) {
+    if (!id || id === themeNow()) return;
+    if (id === "default") { themeLink.disabled = true; recolor(); return; }
+    var href = "assets/themes/" + id + ".css";
+    if (!themeLink) {
+      themeLink = document.createElement("link"); themeLink.rel = "stylesheet";
+      var eng = document.querySelector('link[href$="engine.css"]');   // right after the engine, so deck.css still wins
+      eng.parentNode.insertBefore(themeLink, eng.nextSibling);
+    }
+    themeLink.disabled = false;
+    if (themeLink.getAttribute("href") === href) { recolor(); return; }
+    themeLink.onload = recolor;
+    themeLink.setAttribute("href", href);
+  }
+  setTheme(rvEdits.theme !== undefined ? rvEdits.theme : RV.theme);
   function rvPins() {
     var out = [], seen = {};
     (RV.pins || []).forEach(function (p) {
@@ -833,7 +861,7 @@
     else rvEdits.pins[id] = Object.assign(cur || { id: id }, fields);
   }
   function rvKeep(noDraw) {   // noDraw: typing a note (redrawing is not needed, and saving waits a little longer)
-    rvDirty = Object.keys(rvEdits.pins).length + Object.keys(rvEdits.nopdf).length > 0;
+    rvDirty = Object.keys(rvEdits.pins).length + Object.keys(rvEdits.nopdf).length > 0 || rvEdits.theme !== undefined;
     try { if (rvDirty) localStorage.setItem(RVDRAFT, JSON.stringify(rvEdits)); else localStorage.removeItem(RVDRAFT); } catch (e) {}
     if (!noDraw) rvDraw();
     rvSync();
@@ -864,10 +892,12 @@
         if (byId[n.id]) n.id = RVSTORE.renum[id] = max + 1;   // that number was taken in the file meanwhile
         max = Math.max(max, n.id); byId[n.id] = 1; out.push(n);
       }
-      return { next: max + 1, pins: out.sort(function (a, b) { return a.id - b.id; }), nopdf: rvNopdf(disk.nopdf, snap.nopdf) };
+      return { next: max + 1, pins: out.sort(function (a, b) { return a.id - b.id; }), nopdf: rvNopdf(disk.nopdf, snap.nopdf),
+               theme: snap.theme !== undefined ? snap.theme : disk.theme };
     },
     all: function () {
-      return { next: rvNextId(), pins: rvPins().map(function (p) { var n = Object.assign({}, p); delete n.fresh; return n; }), nopdf: rvNopdf(RV.nopdf) };
+      return { next: rvNextId(), pins: rvPins().map(function (p) { var n = Object.assign({}, p); delete n.fresh; return n; }), nopdf: rvNopdf(RV.nopdf),
+               theme: rvEdits.theme !== undefined ? rvEdits.theme : RV.theme };
     },
     foreign: function (disk) { var ps = disk.pins || []; return ps.length && !ps.some(function (p) { return isSlide(p.slide); }); },
     saved: function (data, snap) {   // what changed while saving stays unsaved; a new pin that was saved is now a pin of the file
@@ -884,6 +914,7 @@
         else if (cur) { cur = Object.assign({}, cur, { id: nid }); delete cur.fresh; rvEdits.pins[nid] = cur; }
       }
       for (id in snap.nopdf) if (rvEdits.nopdf[id] === snap.nopdf[id]) delete rvEdits.nopdf[id];
+      if (rvEdits.theme === snap.theme) delete rvEdits.theme;
       rvKeep();
     },
     status: rvStatus
@@ -945,7 +976,7 @@
   function rvBuild() {
     if (document.getElementById("rvbar")) return;
     var b = el("div", "rv-bar", '<b>검수 중</b><span id="rvn"></span><label><input type="checkbox" id="rvpdf"> 이 장 PDF에서 빼기</label>' +
-      '<label><input type="checkbox" id="rvold"> 지난 의견 보기</label><button id="rvsv" title="Ctrl+S">저장</button><span id="rvst"></span>' +
+      '<label><input type="checkbox" id="rvold"> 지난 의견 보기</label><label>색 <select id="rvtheme"></select></label><button id="rvsv" title="Ctrl+S">저장</button><span id="rvst"></span>' +
       '<button id="rvx">끝내기 (R)</button><small>고칠 곳을 클릭하면 메모가 붙습니다 · 핀은 끌어서 옮깁니다 · 메모는 자동으로 저장됩니다 · 다 적었으면 에이전트에게 "검수 의견 반영해줘"</small>');
     b.id = "rvbar"; document.body.appendChild(b);
     var p = el("div", "rv-pop", '<b></b><div class="rv-done"></div><textarea placeholder="무엇을 어떻게 고칠지 적어 주세요 — Enter = 완료, Shift+Enter = 줄바꿈"></textarea>' +
@@ -953,6 +984,11 @@
     p.id = "rvpop"; document.body.appendChild(p);
     document.getElementById("rvpdf").onchange = function () { rvEdits.nopdf[slides[idx].getAttribute("data-src")] = this.checked; rvKeep(); this.blur(); };
     document.getElementById("rvold").onchange = function () { document.body.classList.toggle("rv-old", this.checked); rvClosePop(); this.blur(); };
+    var sel = document.getElementById("rvtheme"), now = themeNow();
+    sel.innerHTML = THEMES.filter(function (t) { return t[0] !== "brand" || hasBrand; }).concat(THEMES.some(function (t) { return t[0] === now; }) ? [] : [[now, now]])
+      .map(function (t) { return '<option value="' + t[0] + '">' + esc(t[1]) + "</option>"; }).join("");
+    sel.value = now;
+    sel.onchange = function () { rvEdits.theme = this.value; setTheme(this.value); rvKeep(); this.blur(); };   // the whole deck changes colour at once
     document.getElementById("rvsv").onclick = function () { saveStore(window, RVSTORE); };
     document.getElementById("rvx").onclick = function () { toggleReview(false); };
     p.querySelector("textarea").addEventListener("input", function () { rvEdit(rvOpen, { note: this.value }); rvKeep(true); });
