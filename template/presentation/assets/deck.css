@@ -1,3 +1,4 @@
 /* This deck's own corrections. The engine (engine.css / engine.js) is never edited.
-   To re-theme this deck only, override tokens from the top of engine.css here, e.g.
-   :root{--key:#1F2A44;--bg-ribbon:#5B6B8C;--tone-1:#1F2A44} */
+   Colours come from the deck theme (assets/themes/brand.css by tools/brand_colors.py, or the review bar's 색).
+   To change one more colour for this deck only, override tokens from the top of engine.css here, e.g.
+   :root{--brand-1:#1F2A44;--tone-1:#141C2E} */
