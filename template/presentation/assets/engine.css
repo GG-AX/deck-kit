@@ -110,6 +110,8 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 .flow .st b{display:block;font-size:15px;margin-top:4px;color:var(--ink)}
 .flow .st span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.3}
 .flow .ar{align-self:center;color:var(--mid);font-weight:800}
+.flow .st.key{background:var(--brand-1);border-color:var(--brand-1)}   /* the step that matters most */
+.flow .st.key b,.flow .st.key span{color:#fff}
 
 /* step indicator: 1 · RAW → 2 · OUTPUT → 3 · REPORT */
 .stepline{display:flex;gap:6px;align-items:center;margin-bottom:8px}
@@ -243,7 +245,7 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 .bs-grid{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px}
 .bs-card{display:grid;grid-template-rows:1fr auto;min-height:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--card-shadow);overflow:hidden}
 .bs-card .media{position:relative;min-height:0;background:var(--photo-bg)}
-.bs-card .media > img,.bs-card .media > video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 85%}
+.bs-card .media > img,.bs-card .media > video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,center 85%)}   /* --pos = card "pos" in data.js */
 .bs-card .alts{display:flex;gap:6px}
 .bs-card .alts img{height:64px;width:48px;object-fit:cover;object-position:top;background:var(--photo-bg);border:1px solid var(--line);border-radius:6px}
 .bs-card .meta{padding:10px 12px 12px;height:var(--meta,130px);display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -341,6 +343,23 @@ html.static .stack .bars{transform:none;animation:none!important}
 /* small key / value lines */
 .kv{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--body)}
 .kv b{color:var(--ink)}
+/* (v1.9) small number box, in a row of 3–4: label, number, one line — <div class="card stat"><span>Price</span><b>&lt; $25</b><em>Most items</em></div> */
+.card.stat{padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.card.stat > span{font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card.stat > b{font-size:24px;margin:0}
+.card.stat > em{font-style:normal;font-size:12.5px;color:var(--body);line-height:1.3}
+/* (v1.9) country / site card: number circle .no | name + fact line .facts | small donut + share .pct (or a big donut .dn-wrap) */
+.country{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:12px 18px}
+.country .no{width:44px;height:44px;border-radius:50%;background:var(--brand-1);display:grid;place-items:center;font:800 18px var(--ff);color:#fff}
+.country .title{margin:0}
+.country .facts{display:flex;gap:14px;white-space:nowrap;font-size:15px;color:var(--body);margin-top:8px}
+.country .pct{display:flex;align-items:center;gap:10px}
+.country .pct > b{font:800 30px var(--ff);color:var(--key)}
+/* (v1.9) numbered steps top to bottom, spread over the box height: <div class="steps5"><div><b>01</b><span>STEP</span></div>…</div> */
+.steps5{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.steps5 > div{display:flex;align-items:center;gap:14px}
+.steps5 b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--brand-1);color:#fff;display:grid;place-items:center;font:700 12px var(--mono)}
+.steps5 span{font:700 13px/1.3 var(--ff);letter-spacing:.06em;color:var(--ink)}
 /* data table: .c centre, .r numbers right, td.g group cell (rowspan), tr.sub subtotal, tr.tot total; .big = larger rows, .fill = fill the box */
 .tbl{width:100%;border-collapse:collapse;font-size:13px;color:var(--body)}
 .tbl th{background:var(--brand-1);color:#fff;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;text-align:left}

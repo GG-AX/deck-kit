@@ -96,10 +96,11 @@
   }
 
   /* ---------- product cards: <div class="bs-grid" data-bs="NAME"></div> + data.js
-     DECK_DATA.bestsellers.NAME = {lines:4, cards:[{img, logo, retailer, season, style, spec:["FIRST LINE","more"], qty:["38,000 PCS"], alts:[img…]}]}
+     DECK_DATA.bestsellers.NAME = {lines:4, cards:[{img, logo, retailer, season, style, spec:["FIRST LINE","more"], qty:["38,000 PCS"], alts:[img…], pos:"50% 20%"}]}
      (only img is required; norm.js may swap the image, motion.js turns it into a looping clip).
      No logo → the retailer name as text. style = style number line. lines = spec lines shown (default 4; the
-     info box grows with it, the same for every card of the grid) ---------- */
+     info box grows with it, the same for every card of the grid). pos = which part of the photo / clip stays in view
+     (CSS object-position, e.g. "center top" keeps the head; default "center 85%") ---------- */
   function specHtml(spec) { return spec.length ? "<b>" + esc(spec[0]) + "</b>" + esc(spec.slice(1).join(" ")) : ""; }
   function qtyHtml(q) {   // "38,000 PCS" → number + small unit; "TOP: 12,000 PCS" → small label in front
     return q.map(function (t) {
@@ -120,7 +121,7 @@
         var card = el("div", "bs-card reveal" + (anyAlts ? " has-alts" : "")), qty = c.qty || [];
         card.style.setProperty("--i", k + 1);
         var alts = anyAlts ? '<div class="alts">' + (c.alts || []).map(function (a) { return '<img src="' + (NORM[a] || a) + '" alt="">'; }).join("") + "</div>" : "";
-        card.innerHTML = '<div class="media">' + media(c.img) + "</div>" +
+        card.innerHTML = '<div class="media"' + (c.pos ? ' style="--pos:' + esc(c.pos) + '"' : "") + ">" + media(c.img) + "</div>" +
           '<div class="meta">' + alts.replace('class="alts"', 'class="alts" style="padding:0 0 8px;height:' + (anyAlts ? 72 : 0) + 'px"') +
           '<div class="row1">' + (c.logo ? '<img src="' + c.logo + '" alt="' + esc(c.retailer || "") + '">' : '<span class="brand">' + esc(c.retailer || "") + "</span>") +
           '<span class="season">' + esc(c.season || "") + "</span></div>" +

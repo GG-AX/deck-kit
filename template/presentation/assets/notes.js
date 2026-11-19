@@ -19,6 +19,7 @@ window.DECK_NOTES = {
   "map-photos": ["Three factories, with the south site opening in 2027."],
   "columns": ["Our direction for this year has three parts."],
   "photo-steps": ["For this review we took the color out, so buyers looked at the product itself."],
+  "launch": ["The new line goes younger at under 25 dollars, and keeps the best basics."],
   "collage": ["One page that shows the mood of each category."],
   "product": ["These are our four best-selling dresses."],
   "report": ["This report was put together with AI. The button opens it right here."],

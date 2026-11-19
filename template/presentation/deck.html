@@ -159,22 +159,22 @@
         <div class="kv"><span><b>3</b> hubs · <b>225</b> staff · <b>26</b> lines</span><span>Output <b>74K</b> units a month</span></div>
       </div>
       <div style="display:grid;grid-template-rows:1fr 1fr 1fr auto;gap:12px;min-height:0">
-        <div class="card reveal" style="--i:2;display:grid;grid-template-columns:44px 1fr 104px;gap:16px;align-items:center;padding:12px 18px">
-          <b style="width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font:800 18px var(--ff);color:var(--key)">1</b>
-          <div><div class="title s" style="margin:0">North Hub</div>
-            <div style="display:flex;gap:14px;white-space:nowrap;font-size:15px;color:var(--body);margin-top:8px"><span>STAFF: <b>120</b></span><span>LINES: <b>14</b></span><span>OUTPUT: <b>41K/month</b></span></div></div>
+        <div class="card country reveal" style="--i:2">
+          <b class="no">1</b>
+          <div><div class="title s">North Hub</div>
+            <div class="facts"><span>STAFF: <b>120</b></span><span>LINES: <b>14</b></span><span>OUTPUT: <b>41K/month</b></span></div></div>
           <div class="dn-wrap"><div class="donut" style="width:104px;height:104px" data-donut='[["North",55,"var(--tone-2)"],["",45,"var(--fill)"]]'><div class="svg-host"></div></div><div class="dn-c"><b style="font-size:24px" data-count="55" data-suffix="%">55%</b></div></div>
         </div>
-        <div class="card reveal" style="--i:3;display:grid;grid-template-columns:44px 1fr 104px;gap:16px;align-items:center;padding:12px 18px">
-          <b style="width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font:800 18px var(--ff);color:var(--key)">2</b>
-          <div><div class="title s" style="margin:0">Central Hub</div>
-            <div style="display:flex;gap:14px;white-space:nowrap;font-size:15px;color:var(--body);margin-top:8px"><span>STAFF: <b>70</b></span><span>LINES: <b>8</b></span><span>OUTPUT: <b>22K/month</b></span></div></div>
+        <div class="card country reveal" style="--i:3">
+          <b class="no">2</b>
+          <div><div class="title s">Central Hub</div>
+            <div class="facts"><span>STAFF: <b>70</b></span><span>LINES: <b>8</b></span><span>OUTPUT: <b>22K/month</b></span></div></div>
           <div class="dn-wrap"><div class="donut" style="width:104px;height:104px" data-donut='[["Central",30,"var(--tone-3)"],["",70,"var(--fill)"]]'><div class="svg-host"></div></div><div class="dn-c"><b style="font-size:24px" data-count="30" data-suffix="%">30%</b></div></div>
         </div>
-        <div class="card reveal" style="--i:4;display:grid;grid-template-columns:44px 1fr 104px;gap:16px;align-items:center;padding:12px 18px">
-          <b style="width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font:800 18px var(--ff);color:var(--key)">3</b>
-          <div><div class="title s" style="margin:0">South Hub</div>
-            <div style="display:flex;gap:14px;white-space:nowrap;font-size:15px;color:var(--body);margin-top:8px"><span>STAFF: <b>35</b></span><span>LINES: <b>4</b></span><span>OUTPUT: <b>11K/month</b></span></div></div>
+        <div class="card country reveal" style="--i:4">
+          <b class="no">3</b>
+          <div><div class="title s">South Hub</div>
+            <div class="facts"><span>STAFF: <b>35</b></span><span>LINES: <b>4</b></span><span>OUTPUT: <b>11K/month</b></span></div></div>
           <div class="dn-wrap"><div class="donut" style="width:104px;height:104px" data-donut='[["South",15,"var(--tone-4)"],["",85,"var(--fill)"]]'><div class="svg-host"></div></div><div class="dn-c"><b style="font-size:24px" data-count="15" data-suffix="%">15%</b></div></div>
         </div>
         <div class="card reveal" style="--i:5;padding:12px 18px">
@@ -341,12 +341,48 @@
       <div class="st"><span class="n">02</span><b>Edited Proposal</b></div><div class="ar">→</div>
       <div class="st"><span class="n">03</span><b>All-White Review</b></div><div class="ar">→</div>
       <div class="st"><span class="n">04</span><b>Buyer Selection</b></div><div class="ar">→</div>
-      <div class="st"><span class="n">05</span><b>Brand Application</b></div>
+      <div class="st key"><span class="n">05</span><b>Brand Application</b></div>
     </div>
     <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">
       <div class="rule reveal" style="--i:4;padding:12px 18px"><div class="label">Why It Worked</div><p style="margin-top:6px;font-size:15.5px">With no color or print to distract them, buyers could compare fabric and make side by side.</p></div>
       <div class="concl reveal" style="--i:5;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px"><b>PRODUCT FIRST → BRAND SECOND</b><span style="font-weight:500;font-size:15px">Pick strong products first, then apply them per brand.</span></div>
     </div>
+  </div>
+</section>
+
+<!-- 숫자 칸 + 세로 단계: 작은 숫자 칸 .card.stat(라벨·숫자·한 줄) 한 줄 · 사진 + 글머리 · 세로 01→05 .steps5 · 결론 -->
+<section class="slide roomy" data-src="launch" data-title="New Line Launch" data-chapter="02 · Case Studies" data-sample data-guide="숫자 칸 + 세로 단계|새 라인·프로그램을 한 장에 — 작은 숫자 칸 4개(라벨·숫자·한 줄), 사진 + 글머리, 세로 01→05 단계, 결론 띠">
+  <div class="band"><span class="sec">New Line</span></div>
+  <div class="page">
+    <div class="grid" style="grid-template-columns:1fr 290px;gap:24px;flex:1;min-height:0">
+      <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+        <div class="reveal" style="--i:0"><div class="label">Spring 2027</div><div class="title m" style="margin-top:6px">A younger line at an entry price, built on proven basics</div></div>
+        <div class="grid reveal" style="--i:1;grid-template-columns:repeat(4,1fr);gap:10px">
+          <div class="card stat"><span>Price</span><b>&lt; $25</b><em>Most items in the line</em></div>
+          <div class="card stat"><span>Range</span><b>120 styles</b><em>Tops, bottoms, accessories</em></div>
+          <div class="card stat"><span>Customer</span><b>~35</b><em>Women around 35 years old</em></div>
+          <div class="card stat"><span>Launch</span><b>SP’27</b><em>300 stores first</em></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1.2fr;gap:14px;flex:1;min-height:0">
+          <div class="figure reveal" style="--i:2"><img src="assets/img/photos/wide.webp" alt="New line" style="object-fit:cover"><span class="src">Photo: sample image</span></div>
+          <div class="card reveal" style="--i:2;display:flex;flex-direction:column;justify-content:center;gap:12px">
+            <div class="label">What changes</div>
+            <ul class="list"><li>Trend pieces sit next to the best-selling basics</li><li>The older line stays, cut down to its strongest sellers</li><li>Weekly sell-through decides the second drop</li><li>300 stores first, online two weeks later</li></ul>
+            <div class="hl">Entry price, not entry quality</div>
+          </div>
+        </div>
+      </div>
+      <div class="card reveal" style="--i:3;display:flex;flex-direction:column"><div class="label">How It Runs</div>
+        <div class="steps5" style="flex:1;padding-top:14px">
+          <div><b>01</b><span>MARKET INSIGHT</span></div>
+          <div><b>02</b><span>EDITED CONCEPT</span></div>
+          <div><b>03</b><span>PRODUCT<br>SHOWCASE</span></div>
+          <div><b>04</b><span>BUYER REVIEW<br>&amp; SELECTION</span></div>
+          <div><b>05</b><span>LAUNCH<br>&amp; FOLLOW-UP</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="concl reveal" style="--i:4;margin-top:16px"><b>YOUNGER, AT ENTRY PRICE</b><span>Keep the best basics and add trend pieces under $25.</span></div>
   </div>
 </section>
 

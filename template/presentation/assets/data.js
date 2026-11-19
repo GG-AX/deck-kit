@@ -14,7 +14,7 @@ window.DECK_DATA = {
    { "img": "assets/img/products/product-3.webp", "logo": "assets/img/brands/brand-f.webp", "retailer": "Brand F", "season": "FA’27",
      "spec": ["SATIN JACQUARD", "100% POLYESTER"], "qty": ["TOP: 12,000 PCS", "SET: 6,000 PCS"] },
    { "img": "assets/img/products/product-4.webp", "logo": "assets/img/brands/brand-j.webp", "retailer": "Brand J", "season": "FA’27",
-     "spec": ["CREPE", "100% RAYON"], "qty": ["9,500 PCS"] }
+     "spec": ["CREPE", "100% RAYON"], "qty": ["9,500 PCS"], "pos": "center 20%" }
   ] }
  },
  "portfolio": {

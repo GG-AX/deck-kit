@@ -23,14 +23,15 @@
 | `chart` | 숫자·차트 | 막대 `data-bars` + 추세 화살표 `svg.trend`(막대와 함께 그려짐)·`.trend-t`, 한 줄 비율 막대 `.cr.h`, 트리맵 `data-treemap` + 아래 `.top5`(로고 순위 줄, `data-logo-area`), 숫자 카드 `.kpi` + 카운트업 `data-count`, 비율 막대 `.cats`>`.cr` |
 | `chart-2` | 추세·구성 | 선 그래프 `data-line`, 누적 막대 `data-stack`(조각 라벨 `"labels":true`), 결론 `.concl` |
 | `logos` | 로고 격자 4×4 | `.logo-grid4 data-logo-area`>`.lg`(img + 상태 캡션 `.note`) — 로고 크기는 엔진이 면적으로 맞춘다 |
-| `kpi` | 거점 비교 | 지도 `.mapbox` + 번호 핀 `.pin.n`, `.kv`(한 줄 요약), 거점 카드 안 도넛 `.dn-wrap`(`data-donut` + 가운데 `.dn-c` 카운트업), 아래 비율 막대 |
+| `kpi` | 거점 비교 | 지도 `.mapbox` + 번호 핀 `.pin.n`, `.kv`(한 줄 요약), 국가·거점 카드 `.card.country`(번호 `.no` · 이름 `.title.s` + 수치 줄 `.facts` · 큰 도넛 `.dn-wrap`(`data-donut` + 가운데 `.dn-c` 카운트업), 작은 도넛 + 옆 숫자는 `.pct` 안에 도넛·`b`), 아래 비율 막대 |
 | `table` | 표 · 숫자 카드 · 상태 줄 | `.hd`(제목 줄 + `.stat`), `.tbl`(병합 칸 `td.g` rowspan, 숫자 `.r`, 소계 `tr.sub`, 합계 `tr.tot`, `.big` `.fill`), `.kpi` 카드, `.tl-rows` > `.tl-row`(칩 색 `--c` = 브랜드 단계 `--tone-N`) |
 | `chart-3` | 조각 많은 구성(9개 넘음) | 구분 팔레트 `--cat` 도넛 `.dn-wrap` + 가운데 `.dn-c`, 큰 값 범례 `.lgd`, 컬러칩 범례 `.chips`(`--cols`), 결론 `.concl` |
 | `map-photos` | 지도 · 사진 벽 · 그림 위 표시 | `.mapbox`(`--ar`) + `.pin`(이름표) · `.pin.n`(번호), 숫자 줄 `.stat`, `.pnl` + `.wall`(같은 높이 `--h`, `.cut` = 배경 지운 사진, `i.br` 줄바꿈), `.pic` + `.box` `.tick` `.tag`(그림 기준 %), `.stp`(번호 단계), `.lgs`(한 줄 `--n`칸 로고), `.todo`(자료 기다리는 자리) |
 | `columns` | 3단 카드 + 결론 | `.rule` 칼럼(제목·숫자 `.stat`·`ul.list`·`.hl`) + `.concl` + 출처 `.foot` |
-| `photo-steps` | 사진 + 글 + 단계 | `.figure`(+ 출처 `.src`), `.chip`, 01→05 `.flow`. 스크린샷 한 장을 크게 보일 때는 글 칸을 빼고 `.figure`만 키운다 |
+| `photo-steps` | 사진 + 글 + 단계 | `.figure`(+ 출처 `.src`), `.chip`, 01→05 `.flow`(가장 중요한 단계 `.st.key` = 주색으로 칠함). 스크린샷 한 장을 크게 보일 때는 글 칸을 빼고 `.figure`만 키운다 |
+| `launch` | 숫자 칸 + 세로 단계 | 작은 숫자 칸 `.card.stat`(`span` 라벨 · `b` 숫자 · `em` 한 줄, 3~4칸 한 줄), 세로 01→05 `.steps5`(`div` > `b` 번호 + `span` 이름, 칸 높이에 고르게 퍼짐), `.figure` + `ul.list` + `.hl`, `.concl` |
 | `collage` | 콜라주 | `data-collage`(칸 좌표, 1192×578 기준) + `data.js`의 portfolio(배경 지운 인물 사진) |
-| `product` | 상품 카드 | `.bs-grid data-bs` + `data.js`의 bestsellers(+ `motion.js` 카드 영상). 로고 없으면 `retailer`가 글자로, `style` = 스타일 번호 줄, 원단·스펙이 길면 묶음에 `lines`(기본 4) — 카드를 덱에서 새로 만들지 않는다 |
+| `product` | 상품 카드 | `.bs-grid data-bs` + `data.js`의 bestsellers(+ `motion.js` 카드 영상). 로고 없으면 `retailer`가 글자로, `style` = 스타일 번호 줄, 원단·스펙이 길면 묶음에 `lines`(기본 4), 사진에서 보일 부분은 카드에 `pos`(CSS `object-position`, 예 `"center top"` = 머리부터, 없으면 아래쪽 `center 85%` — 카드 영상도 같이) — 카드를 덱에서 새로 만들지 않는다 |
 | `report` | 보고서 카드 | `.stepline`(단계 표시) + `.report`: 미리보기 + `button data-report="reports/…html"` → 같은 화면 위 보고서 창 |
 | `closing` | 마무리 | `.closing`: 로고 + 큰 문장 하나 |
 
@@ -40,7 +41,8 @@
 - 글: `.label`(작은 머리말) `.title` `.sub` `ul.list`
 - 제목 크기: `.title`(30px) · `.title.l`(32) · `.title.m`(24) · `.title.s`(21). **인라인 `font-size`는 쓰지 않는다**(lint가 잡는다). 덱 전체 제목을 작게 하려면 `deck.css`에 `.title{font-size:28px}` 한 줄
 - 배치: `.grid`(+ 인라인 `grid-template-columns`) `.figure` `.src`
-- 흐름: `.flow`(`.st` + `.ar`) `.stepline`
+- 흐름: `.flow`(`.st` + `.ar`, 강조 단계 `.st.key`) `.stepline` `.steps5`(세로 번호 단계)
+- 숫자: `.stat`(큰 숫자 + 아래 라벨) `.kpi`(숫자 카드) `.card.stat`(작은 숫자 칸: 라벨·숫자·한 줄) `.card.country`(국가·거점 카드)
 - 슬라이드 글자 크기: `class="slide roomy"`(크게) / `"slide compact"`(작게)
 - 등장 애니메이션: `class="reveal" style="--i:N"` — N 순서대로 나타난다
 
