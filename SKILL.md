@@ -13,8 +13,8 @@ description: 발표 자료(브라우저로 여는 HTML 프레젠테이션 덱)�
 | KIT 안 | 무엇 |
 | --- | --- |
 | `template/` | 새 덱 폴더의 양식 — 통째로 복사해서 시작한다 |
-| `template/presentation/deck.html` | **견본 덱 16장** = 부품 사전(내용은 가짜). 견본 장의 `data-guide`는 화면 위쪽에 부품 설명을 띄운다(H로 숨김) — 덱에 가져올 때 `data-sample`과 함께 지운다. 정확한 마크업은 여기서 복사한다 |
-| `sample-slides.jpg` | 견본 16장의 모습(번호 = deck.html 순서) |
+| `template/presentation/deck.html` | **견본 덱 17장** = 부품 사전(내용은 가짜). 견본 장의 `data-guide`는 화면 위쪽에 부품 설명을 띄운다(H로 숨김) — 덱에 가져올 때 `data-sample`과 함께 지운다. 정확한 마크업은 여기서 복사한다 |
+| `sample-slides.jpg` | 견본 17장의 모습(번호 = deck.html 순서) |
 | `DESIGN.md` | 디자인 원칙(짧다 — 작업 전에 읽는다) |
 | `tools/` | 캡처·PPT 추출·이미지 손질 등 도구(표는 `steps/tools.md`) |
 | `steps/` | 단계별 작업 설명(아래 "단계 파일") |
