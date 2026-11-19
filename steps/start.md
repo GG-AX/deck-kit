@@ -10,3 +10,4 @@
    - 원본이 영상·HTML 툴이면: 영상은 `presentation/assets/video/`(+ 포스터 jpg), HTML 보고서는 `presentation/reports/`에 두고 보고서 카드로 연다. 미리보기는 `shots.py --reports`.
    - **브랜드 색** — 바이어 로고(`assets/img/`·`source/`의 로고 그림·SVG)나 바이어 원본 PPT로 `python KIT/tools/brand_colors.py <로고·pptx…> --out <덱 폴더>`를 돌린다. 대표색을 뽑아 `presentation/assets/themes/brand.css`를 쓰고 `deck.html`에 켠다. 색 견본 `work/brand_colors.png`를 직접 보고, 엉뚱한 색(사진 배경 등)이면 맞는 색으로 `--colors "#주색,#보조색"`을 다시 돌린다. 고른 색과 출처를 `session.md` "가정"에 적는다(1차 검수에서 확인). 바이어가 없거나 색이 없으면(검정·회색 로고) 기본 테마로 두고 그렇게 "가정"에 적는다. GG 공통 장도 이 색을 따른다.
 2. **구성안** — 슬라이드 목록(순서, id, 제목, 챕터, 레이아웃, 쓸 부품, 이미지)을 `session.md`에 적고 그대로 진행한다(확인받지 않는다).
+   - 덱이 크면 하위 세션에 맡길 장 묶음(예: 챕터마다)도 `session.md` "하위 세션"에 적는다(`SKILL.md` "상위 세션 · 하위 세션").
