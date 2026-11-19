@@ -109,10 +109,13 @@ def read_js_data(path):
 
 
 def browser_cli(url, *args, size="1600,900", budget=15000, timeout=180):
-    """One-shot headless Chromium (e.g. --screenshot=FILE or --dump-dom). Returns (stdout, console error lines)."""
+    """One-shot headless Chromium (e.g. --screenshot=FILE or --dump-dom). Returns (stdout, console error lines).
+    GPU rasterization is off: on the GPU, scaled-down images (the top-bar logo, logo grids) came out a little different
+    from run to run (11/19, Mac); drawn in software they do not. WebGL (the background) still runs on the GPU."""
     prof = tempfile.mkdtemp(prefix="deckkit_edge_")
     try:
-        r = subprocess.run([find_browser(), "--headless=new", "--disable-gpu-sandbox", "--hide-scrollbars", "--mute-audio",
+        r = subprocess.run([find_browser(), "--headless=new", "--disable-gpu-sandbox", "--disable-gpu-rasterization",
+                            "--hide-scrollbars", "--mute-audio",
                             "--no-first-run", "--user-data-dir=" + prof, "--window-size=" + size,
                             "--virtual-time-budget=%d" % budget, "--enable-logging=stderr", "--v=0", *args, url],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
