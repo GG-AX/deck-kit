@@ -1,4 +1,4 @@
-/* deck-kit engine v1.8 (2026-11-12) — classic script, works from file://. Fixed: decks never edit it; change it only in deck-kit and raise the version (README). */
+/* deck-kit engine v1.9 (2026-11-19) — classic script, works from file://. Fixed: decks never edit it; change it only in deck-kit and raise the version (README). */
 (function () {
   "use strict";
   var VERSION = "1.8";
@@ -15,9 +15,17 @@
     var s = x.fillStyle, n = s.charAt(0) === "#" ? [1, 3, 5].map(function (i) { return parseInt(s.substr(i, 2), 16); }) : s.match(/[\d.]+/g).slice(0, 3).map(Number);
     return n.map(function (v) { return v / 255; });
   }
-  function tone(k) { return "var(--tone-" + Math.min(9, k + 1) + ")"; }   // chart tones, darkest first
+  function tone(k) { return "var(--tone-" + Math.min(9, k + 1) + ")"; }   // chart steps in the main colour, darkest first
+  // chart series (stacked bars, lines, donut parts without a colour): the brand colours in turn, then steps of the main colour
+  var SERIES = ["brand-1", "brand-2", "brand-3", "tone-3", "tone-6", "tone-2", "tone-8", "tone-4", "tone-9"];
+  function series(k) { return "var(--" + SERIES[k % SERIES.length] + ")"; }
+  function seriesColor(list) { return function (k) { return list[k][2] || series(k); }; }   // ["name",[values],"var(--cat-3)"] picks its own
+  function darkBg(e) {   // white text on it? (the background's luminance is below the point where white and black text tie)
+    var n = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
+    return .2126 * n[0] + .7152 * n[1] + .0722 * n[2] < .179;
+  }
 
-  /* ---------- background shader (monotone ribbons; colors = --bg-deep/-mid/-ribbon/-glow) ---------- */
+  /* ---------- background shader (ribbons in the theme's background colours --bg-deep/-mid/-ribbon/-glow) ---------- */
   var VERT = "attribute vec2 aPos;varying vec2 vUv;void main(){vUv=aPos*0.5+0.5;gl_Position=vec4(aPos,0.0,1.0);}";
   var FRAG = "precision highp float;varying vec2 vUv;uniform float uTime;uniform vec2 uRes;" +
     "uniform vec3 MAIN;uniform vec3 LIGHTSUB;uniform vec3 DEEPSUB;uniform vec3 NAVYDARK;" +
@@ -152,13 +160,13 @@
   }
 
   /* ---------- line chart: <div class="lc" data-line='{"x":["1월","2월",…],"series":[["올해",[12,15,…]],["작년",[10,11,…]]]}'></div>
-     y starts at 0 and the highest point sits at 85%; a dot on every point, each line's last value at its end ---------- */
+     series colours = the brand colours in turn, or a third item: ["작년",[…],"var(--cat-3)"]; y starts at 0 and the highest point sits at 85%; a dot on every point, each line's last value at its end ---------- */
   function renderLines() {
     each("[data-line]", function (host) {
       var o = JSON.parse(host.getAttribute("data-line")), n = o.x.length, PAD = 4;
       var lasts = o.series.map(function (s) { return s[1][s[1].length - 1]; }), hi = Math.max.apply(null, lasts);
       var top = Math.max.apply(null, o.series.map(function (s) { return Math.max.apply(null, s[1]); })) / 0.85 || 1;
-      function color(k) { return tone([0, 4, 2, 6][k % 4]); }
+      var color = seriesColor(o.series);
       function X(i) { return (PAD + (n > 1 ? i / (n - 1) : 0.5) * (100 - 2 * PAD)).toFixed(2); }
       function Y(v) { return (100 - v / top * 100).toFixed(2); }
       var html = legend(o.series, color) + '<div class="lc-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + o.series.map(function (s, k) {
@@ -174,28 +182,27 @@
   }
 
   /* ---------- stacked bars: <div class="stack" data-stack='{"x":["2024",…],"series":[["오프라인",[120,…]],["온라인",[60,…]]],"labels":true}'></div>
-     first series at the bottom, darkest; the tallest column is 85%; each column's total on top.
+     first series at the bottom; colours = the brand colours in turn, or a third item: ["온라인",[…],"var(--cat-3)"]; the tallest column is 85%; each column's total on top.
      "labels":true → every piece gets "name (share%)" instead of a legend: inside on two lines or one line when it fits,
      otherwise beside the bar (pushed apart so they never overlap; on the left when the right side would leave the chart) ---------- */
   function renderStacks() {
     each("[data-stack]", function (host) {
-      var o = JSON.parse(host.getAttribute("data-stack")), ns = o.series.length;
+      var o = JSON.parse(host.getAttribute("data-stack"));
       var tot = o.x.map(function (_, i) { return o.series.reduce(function (sum, s) { return sum + (s[1][i] || 0); }, 0); });
       var max = Math.max.apply(null, tot) || 1;
-      function shade(k) { return ns > 1 ? Math.round(k * 6 / (ns - 1)) : 0; }
-      function color(k) { return tone(shade(k)); }
+      var color = seriesColor(o.series);
       host.classList.toggle("labeled", !!o.labels);
       host.innerHTML = (o.labels ? "" : legend(o.series, color, "sq")) + '<div class="stack-cols">' + o.x.map(function (_, i) {
         return '<div class="col" style="--d:' + i + '"><div class="tot">' + esc(tot[i].toLocaleString("en-US")) + '</div><div class="bars" style="--h:' + tot[i] * 85 / max + '%">' +
           o.series.map(function (s, k) { return '<i style="--c:' + color(k) + ";flex:" + (s[1][i] || 0) + '"></i>'; }).join("") + "</div></div>";
       }).join("") + '</div><div class="vbars-x">' + o.x.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>";
-      if (o.labels) fontsReady().then(function () { stackLabels(host, o, tot, shade); });
+      if (o.labels) fontsReady().then(function () { stackLabels(host, o, tot); });
     });
   }
   // Positions are stage px from layout (offset*), so the deck scale and the grow animation do not disturb them.
   // A label beside a bar must end before the next bar (or the chart's right edge): when one does not fit even on two lines,
   // the bars get narrower (between columns) or the chart gets right padding (last column), and the labels are placed again.
-  function stackLabels(host, o, tot, shade) {
+  function stackLabels(host, o, tot) {
     var plot = host.querySelector(".stack-cols"), xs = host.querySelector(".vbars-x"), pad = 0;   // offsets are relative to host / col (both positioned)
     var cols = [].slice.call(plot.children), bars = cols.map(function (c) { return c.querySelector(".bars"); });
     for (var pass = 0; pass < 4; pass++) {
@@ -223,7 +230,7 @@
             outs.push({ e: lab, y: mid, h: lab.offsetHeight });
             return;
           }
-          if (shade(k) <= 4) lab.classList.add("inv");              // light text on the dark tones
+          if (darkBg(b.children[k])) lab.classList.add("inv");        // white text on a dark piece
           lab.style.left = bl + bw / 2 + "px"; lab.style.top = mid + "px";
         });
         outs.sort(function (a, b) { return a.y - b.y; });           // beside the bar: push apart, keep within the bar's height
@@ -339,7 +346,7 @@
       var labels = "", angles = [];
       parts.forEach(function (p, k) {
         var len = p[1] / total * 100;
-        svg += '<circle class="seg" cx="50" cy="50" r="42" pathLength="100" style="stroke:' + (p[2] || tone(k)) + ";--len:" + Math.max(0, len - gap).toFixed(2) +
+        svg += '<circle class="seg" cx="50" cy="50" r="42" pathLength="100" style="stroke:' + (p[2] || series(k)) + ";--len:" + Math.max(0, len - gap).toFixed(2) +
           ";--off:" + (-acc).toFixed(2) + ";--sd:" + k + '"/>';
         if (p[3]) angles.push({ a: (acc + len / 2) / 100 * 360, p: p });
         acc += len;

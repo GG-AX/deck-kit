@@ -1,0 +1,7 @@
+/* deck-kit theme: Mono — the monotone look (greys only, engine before v1.9), made by the kit's make_themes.py.
+   Link it after engine.css, before deck.css. Do not edit by hand. */
+:root{
+  --brand-1:#1C1C1E;--brand-2:#8E8E93;--brand-3:#CFCFD3;--wash:#F2F2F4;--tone-1:#1C1C1E;--tone-2:#3A3A3C;
+  --tone-3:#5A5A5E;--tone-4:#6E6E73;--tone-5:#8E8E93;--tone-6:#B8B8BC;--tone-7:#CFCFD3;--tone-8:#DCDCE0;
+  --tone-9:#E6E6EA;--bg-deep:#0B0B0C;--bg-mid:#2C2C2E;--bg-ribbon:#8E8E93;--bg-glow:#C7C7CC;--night:#0B0B0C;
+}

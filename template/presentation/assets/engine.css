@@ -1,4 +1,4 @@
-/* deck-kit engine — screen fit, bars, overlays and the shared parts (monotone look).
+/* deck-kit engine — screen fit, bars, overlays and the shared parts (colours = theme tokens at the top).
    Fixed: a deck never edits this file. Its own corrections and token overrides go in assets/deck.css. */
 @font-face{font-family:"Inter";src:url("fonts/inter-var.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-var.woff2") format("woff2");font-weight:100 800;font-display:swap}
@@ -9,20 +9,24 @@
 /* ---------- theme tokens: the default look. One deck changes them in its deck.css ---------- */
 :root{
   --key:#1C1C1E;--key2:#48484A;--mid:#8E8E93;--light:#D1D1D6;--fill:#E5E5EA;--tile:#F2F2F4;
-  --night:#0B0B0C;
   --ink:#111111;--body:#3A3A3C;--muted:#6E6E73;--line:#E5E5EA;--bg:#FAFAFA;
   --ff:"Inter","Pretendard","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono","Pretendard",Consolas,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);--grow:cubic-bezier(.2,.8,.25,1);
   --card-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 32px rgba(0,0,0,.06);
-  /* moving background (shader), dark → light */
-  --bg-deep:#0B0B0C;--bg-mid:#2C2C2E;--bg-ribbon:#8E8E93;--bg-glow:#C7C7CC;
-  /* chart tones, darkest first: treemap tiles (1–5 get white text), donut parts without a color */
-  --tone-1:#1C1C1E;--tone-2:#3A3A3C;--tone-3:#5A5A5E;--tone-4:#6E6E73;--tone-5:#8E8E93;
-  --tone-6:#B8B8BC;--tone-7:#CFCFD3;--tone-8:#DCDCE0;--tone-9:#E6E6EA;
+  /* ---- brand colours (DESIGN 색). This default = the neutral colour palette, for a deck without buyer colours.
+     A deck theme (assets/themes/brand.css made by tools/brand_colors.py, or mono / navy / warm / sage) replaces the
+     tokens from here to --night; to change the default, run tools/brand_colors.py --colors "#…,#…,#…" and paste its block here.
+     --brand-1 = main colour, carries text (contrast 4.5 on white); --brand-2/-3 = next chart series; --wash = light tint behind .hl / .chip */
+  --brand-1:#3B5B7A;--brand-2:#C08A3E;--brand-3:#5E8C6A;--wash:#EEF3F7;
+  /* chart steps in the main colour, darkest first (same lightness as grey steps): treemap tiles (1–5 get white text), bars, ratio bars */
+  --tone-1:#131D28;--tone-2:#273C51;--tone-3:#3C5D7D;--tone-4:#4A7198;--tone-5:#6C92B8;
+  --tone-6:#A3BBD3;--tone-7:#C1D2E1;--tone-8:#D2DDE9;--tone-9:#DFE7F0;
+  /* moving background (shader) and dark slides, tinted with the main colour, dark → light */
+  --bg-deep:#090B0E;--bg-mid:#242D37;--bg-ribbon:#7991A8;--bg-glow:#BEC9D4;--night:#090B0E;
   --track:var(--fill);       /* donut ring behind the parts */
   --photo-bg:var(--tile);    /* behind product photos */
   --panel-alt:#E8E8EB;       /* collage panel "bg":"alt" */
-  /* categorical colours: only for a chart with more than 9 parts the greys cannot tell apart (DESIGN 강조색). Muted, no red; 12 = Other */
+  /* categorical colours: for a chart whose many parts the brand colours cannot tell apart (DESIGN 색). 12 = Other */
   --cat-1:#3B5B7A;--cat-2:#C08A3E;--cat-3:#5E8C6A;--cat-4:#8A6FA8;--cat-5:#4F9A9A;--cat-6:#B5794F;
   --cat-7:#7A8B3C;--cat-8:#6C7A99;--cat-9:#A3895F;--cat-10:#4D6B5C;--cat-11:#9C7B9C;--cat-12:#8E8E93;
 }
@@ -78,22 +82,22 @@ h3{font-size:18px;font-weight:800;color:var(--ink)}
 .title{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.12;color:var(--key);margin-bottom:6px}
 .sub{font-size:16px;color:var(--muted);margin-top:4px;font-weight:500}
 .label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.cat{font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--key)}
+.cat{font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brand-1)}
 p{font-size:17px;line-height:1.55;color:var(--body)}
 
 /* ---------- cards ---------- */
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--card-shadow)}
-.rule{background:#fff;border:1px solid var(--line);border-top:4px solid var(--key);border-radius:14px;padding:16px 20px;box-shadow:var(--card-shadow)}
-.hl{background:var(--tile);border-left:3px solid var(--key);border-radius:8px;padding:12px 14px;font:800 18px/1.25 var(--ff);color:var(--key)}
-.concl{background:var(--key);color:var(--tile);border-radius:14px;padding:16px 22px;display:flex;gap:24px;align-items:center}
+.rule{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand-1);border-radius:14px;padding:16px 20px;box-shadow:var(--card-shadow)}
+.hl{background:var(--wash);border-left:3px solid var(--brand-1);border-radius:8px;padding:12px 14px;font:800 18px/1.25 var(--ff);color:var(--brand-1)}
+.concl{background:var(--brand-1);color:var(--tile);border-radius:14px;padding:16px 22px;display:flex;gap:24px;align-items:center}
 .concl b{font:800 20px/1.1 var(--ff);letter-spacing:.02em;color:#fff;white-space:nowrap}
 .concl span{font:600 16.5px/1.4 var(--ff)}
-.chip{display:inline-flex;align-items:center;background:var(--tile);color:var(--key);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
-.tag{display:inline-block;background:var(--key);color:#fff;border-radius:5px;padding:3px 8px;font:700 10px var(--mono);letter-spacing:.06em}
+.chip{display:inline-flex;align-items:center;background:var(--wash);color:var(--brand-1);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+.tag{display:inline-block;background:var(--brand-1);color:#fff;border-radius:5px;padding:3px 8px;font:700 10px var(--mono);letter-spacing:.06em}
 .grid{display:grid;gap:16px}
 ul.list{list-style:none;display:flex;flex-direction:column;gap:9px}
 ul.list li{position:relative;padding-left:16px;font-size:16px;line-height:1.4;color:var(--body)}
-ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--mid)}
+ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:2px;background:var(--brand-1)}
 .src{position:absolute;right:8px;bottom:6px;font:600 10.5px var(--ff);color:var(--muted);background:rgba(255,255,255,.92);padding:2px 7px;border-radius:5px}
 .figure{position:relative;border:1px solid var(--line);background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--card-shadow)}
 .figure img{width:100%;height:100%;object-fit:contain}
@@ -110,7 +114,7 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 /* step indicator: 1 · RAW → 2 · OUTPUT → 3 · REPORT */
 .stepline{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .stepline span{font:700 10.5px var(--mono);letter-spacing:.1em;padding:4px 9px;border-radius:999px;background:var(--tile);color:var(--mid)}
-.stepline span.on{background:var(--key);color:#fff}
+.stepline span.on{background:var(--brand-1);color:#fff}
 
 /* ---------- title / divider / closing / video ---------- */
 .title-wrap{position:absolute;inset:0;display:grid;grid-template-columns:1.1fr 1fr}
@@ -139,7 +143,7 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 .vbox video{width:100%;height:100%;object-fit:contain}
 .vbox .play{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;background:rgba(0,0,0,.2);transition:opacity .25s}
 .vbox .play span{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.vbox .play span::before{content:"";margin-left:8px;border-left:28px solid var(--key);border-top:17px solid transparent;border-bottom:17px solid transparent}
+.vbox .play span::before{content:"";margin-left:8px;border-left:28px solid var(--brand-1);border-top:17px solid transparent;border-bottom:17px solid transparent}
 .vbox .play small{position:absolute;bottom:18px;left:0;right:0;text-align:center;font:600 11px var(--mono);letter-spacing:.16em;color:rgba(255,255,255,.85)}
 .vbox.playing .play{opacity:0;pointer-events:none}
 
@@ -151,15 +155,15 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 /* vertical bars (data-bars, see engine.js): .fc / .fc2 = highlighted (e.g. forecast) bars, .anno = a note placed by left/top */
 .vbars{position:relative;display:flex;align-items:flex-end;gap:18px;flex:1;min-height:200px;padding:0 6px;border-bottom:1px solid var(--line)}
 .vbars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.vbars .bar{width:100%;max-width:58px;border-radius:7px 7px 0 0;background:var(--light);height:var(--h);transform-origin:bottom;transform:scaleY(0)}
-.vbars .b.fc .bar{background:var(--key2)}
-.vbars .b.fc2 .bar{background:var(--key)}
+.vbars .bar{width:100%;max-width:58px;border-radius:7px 7px 0 0;background:var(--tone-7);height:var(--h);transform-origin:bottom;transform:scaleY(0)}
+.vbars .b.fc .bar{background:var(--tone-4)}
+.vbars .b.fc2 .bar{background:var(--brand-1)}
 .vbars .v{font:800 17px var(--ff);color:var(--key);margin-bottom:6px;opacity:0}
 .vbars-x{display:flex;gap:18px;padding:8px 6px 0}
 .vbars-x span{flex:1;text-align:center;font:600 11.5px var(--mono);color:var(--muted)}
 .slide.active .vbars .bar{animation:growy .9s var(--grow) both;animation-delay:calc(var(--d,0)*90ms + 300ms)}
 .slide.active .vbars .v{animation:fade .4s ease both;animation-delay:calc(var(--d,0)*90ms + 900ms)}
-.anno{position:absolute;font:700 13px var(--mono);letter-spacing:.06em;color:var(--key2);white-space:nowrap}
+.anno{position:absolute;font:700 13px var(--mono);letter-spacing:.06em;color:var(--brand-1);white-space:nowrap}
 @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes fade{to{opacity:1}}
@@ -207,7 +211,7 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 .cr{position:relative;display:grid;grid-template-columns:1fr 64px;grid-template-rows:auto 34px;column-gap:10px;row-gap:5px;align-items:center}
 .cr .cl{grid-column:1 / -1;font:800 12.5px var(--ff);letter-spacing:.08em;color:var(--key)}
 .cr .ct{height:34px;background:var(--tile);border-radius:6px;overflow:hidden}
-.cr .cf{display:block;height:100%;width:var(--w);border-radius:6px;background:var(--c);transform-origin:left;transform:scaleX(0)}
+.cr .cf{display:block;height:100%;width:var(--w);border-radius:6px;background:var(--c,var(--brand-1));transform-origin:left;transform:scaleX(0)}
 .cr .cv{margin:0;padding:0;font:800 22px var(--ff);color:var(--key);font-variant-numeric:tabular-nums;align-self:center;text-align:right}
 .slide.active .cr .cf{animation:growx .9s var(--grow) both;animation-delay:calc(var(--d,0)*90ms + 350ms)}
 
@@ -261,7 +265,7 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 .col-panel .cat{position:absolute;left:14px;top:12px;z-index:3}
 .col-panel img,.col-panel video{position:absolute;object-fit:contain}
 .col-panel .fit{inset:0;width:100%;height:100%;object-fit:cover}
-.cat-out{position:absolute;font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--key)}
+.cat-out{position:absolute;font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brand-1)}
 
 /* ---------- logo grid 4×4, status as a small caption ---------- */
 .logo-grid4{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:14px;margin-top:18px}
@@ -280,8 +284,8 @@ ul.list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:
 .report .info h3{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.12;color:var(--ink);margin:10px 0 12px}
 .report .info .label{color:var(--muted)}
 .report .info .meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
-.btn{display:inline-flex;align-items:center;gap:10px;background:var(--key);color:#fff;border:0;border-radius:999px;padding:13px 24px;font:700 14px var(--ff);cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.2)}
-.btn:hover{background:var(--key2)}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--brand-1);color:#fff;border:0;border-radius:999px;padding:13px 24px;font:700 14px var(--ff);cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.btn:hover{background:var(--tone-2)}
 
 /* ---------- overlays: report window, overview (G) ---------- */
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.86);backdrop-filter:blur(6px);display:none;flex-direction:column;padding:18px}
@@ -339,7 +343,7 @@ html.static .stack .bars{transform:none;animation:none!important}
 .kv b{color:var(--ink)}
 /* data table: .c centre, .r numbers right, td.g group cell (rowspan), tr.sub subtotal, tr.tot total; .big = larger rows, .fill = fill the box */
 .tbl{width:100%;border-collapse:collapse;font-size:13px;color:var(--body)}
-.tbl th{background:var(--key);color:#fff;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;text-align:left}
+.tbl th{background:var(--brand-1);color:#fff;font:700 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;text-align:left}
 .tbl td{border-bottom:1px solid var(--line);padding:6px 10px}
 .tbl .c{text-align:center}
 .tbl .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -357,12 +361,12 @@ html.static .stack .bars{transform:none;animation:none!important}
 /* status rows: key chip, arrow, value (chip colour from --c, a grey tone) */
 .tl-rows{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center}
 .tl-row{display:grid;grid-template-columns:1fr 18px 1fr;align-items:center;gap:8px}
-.tl-row .k{background:var(--c,var(--key));color:#fff;border-radius:6px;padding:7px 10px;font:700 12px var(--mono);letter-spacing:.06em}
+.tl-row .k{background:var(--c,var(--brand-1));color:#fff;border-radius:6px;padding:7px 10px;font:700 12px var(--mono);letter-spacing:.06em}
 .tl-row .v{font:800 14px var(--ff);color:var(--key)}
 .tl-row i{color:var(--mid);font-style:normal;font-weight:800}
 /* trend arrow over a bar chart: svg.trend (viewBox 0 0 100 100, preserveAspectRatio none) in % of the chart, drawn with the bars */
 .vbars .trend{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.vbars .trend path{fill:none;stroke:var(--key2);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600)}
+.vbars .trend path{fill:none;stroke:var(--brand-1);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len,600);stroke-dashoffset:var(--len,600)}
 /* drawn like a pen stroke once the bars have mostly grown (the engine measures --len), then the head; the note fades in with it */
 .slide.active .vbars .trend path{animation:trendDraw .9s cubic-bezier(.45,0,.2,1) both;animation-delay:1s}
 .slide.active .vbars .trend path.hd{animation-duration:.28s;animation-delay:1.85s}
@@ -406,17 +410,17 @@ video.ph{background:#000}
 .mapbox{position:relative;width:100%;aspect-ratio:var(--ar,16/9)}
 .mapbox > img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .pin{position:absolute;width:0;height:0}
-.pin i{position:absolute;left:-7px;top:-20px;width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--key);transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.pin i{position:absolute;left:-7px;top:-20px;width:14px;height:14px;border-radius:50% 50% 50% 0;background:var(--brand-1);transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .pin i::after{content:"";position:absolute;left:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#fff}
-.pin em{position:absolute;left:12px;top:-30px;font:700 11px var(--mono);font-style:normal;letter-spacing:.08em;color:var(--key);white-space:nowrap;background:rgba(255,255,255,.9);padding:2px 6px;border-radius:4px}
+.pin em{position:absolute;left:12px;top:-30px;font:700 11px var(--mono);font-style:normal;letter-spacing:.08em;color:var(--brand-1);white-space:nowrap;background:rgba(255,255,255,.9);padding:2px 6px;border-radius:4px}
 .pin.n i{transform:none;border-radius:50%;width:22px;height:22px;left:-11px;top:-11px;display:grid;place-items:center;font:800 11px var(--ff);font-style:normal;color:#fff}
 .pin.n i::after{display:none}
 .pin.n em{top:-10px;left:16px}
 /* marks over a picture (box, tick, tag) in % of the picture, so they point at the same spot at any size */
 .pic{position:relative}
 .pic > img{display:block;width:100%;height:auto}
-.pic .box{position:absolute;border:2.5px solid var(--key);border-radius:6px}
-.pic .tick{position:absolute;transform:translate(-50%,-100%);font:800 24px/1 var(--ff);color:var(--key)}
+.pic .box{position:absolute;border:2.5px solid var(--brand-1);border-radius:6px}
+.pic .tick{position:absolute;transform:translate(-50%,-100%);font:800 24px/1 var(--ff);color:var(--brand-1)}
 .pic .tag{position:absolute;transform:translateX(-50%);font-size:13px;padding:6px 12px;white-space:nowrap}
 /* logo tiles in rows of --n, a short last row stays centred (certifications, partners) */
 .lgs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -424,7 +428,7 @@ video.ph{background:#000}
 .lgs .lg .note{font:600 10px var(--mono);letter-spacing:.06em;color:var(--muted)}
 /* numbered step label */
 .stp{display:flex;align-items:center;gap:10px;margin-bottom:8px;font:700 12.5px var(--ff);letter-spacing:.04em;color:var(--ink)}
-.stp b{font:700 11px var(--mono);color:#fff;background:var(--key);border-radius:4px;padding:2px 7px}
+.stp b{font:700 11px var(--mono);color:#fff;background:var(--brand-1);border-radius:4px;padding:2px 7px}
 /* placeholder for material still missing (listed under "원본 문제") */
 .todo{display:grid;place-items:center;min-height:80px;border:2px dashed var(--mid);border-radius:10px;background:repeating-linear-gradient(45deg,var(--tile) 0 10px,#fff 10px 20px);font:700 12px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase;text-align:center;padding:10px}
 

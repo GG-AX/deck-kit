@@ -24,7 +24,7 @@
 | `chart-2` | 추세·구성 | 선 그래프 `data-line`, 누적 막대 `data-stack`(조각 라벨 `"labels":true`), 결론 `.concl` |
 | `logos` | 로고 격자 4×4 | `.logo-grid4 data-logo-area`>`.lg`(img + 상태 캡션 `.note`) — 로고 크기는 엔진이 면적으로 맞춘다 |
 | `kpi` | 거점 비교 | 지도 `.mapbox` + 번호 핀 `.pin.n`, `.kv`(한 줄 요약), 거점 카드 안 도넛 `.dn-wrap`(`data-donut` + 가운데 `.dn-c` 카운트업), 아래 비율 막대 |
-| `table` | 표 · 숫자 카드 · 상태 줄 | `.hd`(제목 줄 + `.stat`), `.tbl`(병합 칸 `td.g` rowspan, 숫자 `.r`, 소계 `tr.sub`, 합계 `tr.tot`, `.big` `.fill`), `.kpi` 카드, `.tl-rows` > `.tl-row`(칩 색 `--c` = 회색 단계) |
+| `table` | 표 · 숫자 카드 · 상태 줄 | `.hd`(제목 줄 + `.stat`), `.tbl`(병합 칸 `td.g` rowspan, 숫자 `.r`, 소계 `tr.sub`, 합계 `tr.tot`, `.big` `.fill`), `.kpi` 카드, `.tl-rows` > `.tl-row`(칩 색 `--c` = 브랜드 단계 `--tone-N`) |
 | `chart-3` | 조각 많은 구성(9개 넘음) | 구분 팔레트 `--cat` 도넛 `.dn-wrap` + 가운데 `.dn-c`, 큰 값 범례 `.lgd`, 컬러칩 범례 `.chips`(`--cols`), 결론 `.concl` |
 | `map-photos` | 지도 · 사진 벽 · 그림 위 표시 | `.mapbox`(`--ar`) + `.pin`(이름표) · `.pin.n`(번호), 숫자 줄 `.stat`, `.pnl` + `.wall`(같은 높이 `--h`, `.cut` = 배경 지운 사진, `i.br` 줄바꿈), `.pic` + `.box` `.tick` `.tag`(그림 기준 %), `.stp`(번호 단계), `.lgs`(한 줄 `--n`칸 로고), `.todo`(자료 기다리는 자리) |
 | `columns` | 3단 카드 + 결론 | `.rule` 칼럼(제목·숫자 `.stat`·`ul.list`·`.hl`) + `.concl` + 출처 `.foot` |
@@ -46,13 +46,14 @@
 
 ### 차트 — 숫자만 적으면 엔진이 그린다
 
-슬라이드에 들어올 때마다 애니메이션한다.
+슬라이드에 들어올 때마다 애니메이션한다. 색은 덱 테마(바이어 브랜드 색)를 따르니 색을 따로 적지 않는다 — 시리즈 색은 브랜드 색 차례, 막대 강조 `fc`·`fc2`, 비율 막대·도넛 조각·상태 줄은 `--tone-1`…`--tone-9`(주색 단계). 조각이 많아 구분이 안 될 때만 `--cat-*`.
 
 - 막대: `<div class="vbars" data-bars='[["2023",420],["2026 (F)",480,"fc"],["2027 (F)",560,"fc2"]]'></div>`
   - 각 항목은 `[이름, 값, 강조 "fc"·"fc2"(선택), 표시 글(선택)]`이다.
   - 가장 큰 막대가 높이의 85%다. 메모는 `<div class="anno" style="left:40%;top:3%">…</div>`를 안에 넣는다.
 - 선 그래프: `<div class="lc" data-line='{"x":["Jan","Feb",…],"series":[["2026",[42,45,…]],["2025",[…]]]}'></div>`
 - 누적 막대: `<div class="stack" data-stack='{"x":["2024",…],"series":[["Stores",[300,…]],["Online",[…]]],"labels":true}'></div>`
+  - 시리즈 색은 브랜드 색 차례(`--brand-1`→`-2`→`-3`→단계). 한 시리즈만 정하려면 3번째 칸: `["Online",[…],"var(--cat-3)"]`(선 그래프도 같다). 회색만 쓰는 덱은 `mono` 테마.
   - `"labels":true`: 범례 대신 조각마다 "이름 (비율%)"을 붙인다. 넓은 조각은 안에, 좁은 조각은 막대 옆에 겹치지 않게 놓고, 자리가 모자라면 막대를 좁힌다. 빼면 범례만 나온다.
 - 로고 크기: 로고를 담은 칸(예: `.logo-grid4`)에 `data-logo-area="2400"`(로고 하나의 보이는 면적, 무대 px²). 가로로 긴 로고와 네모난 로고가 같은 무게로 보인다. 상한은 `data-logo-max="190,64"`(가로,세로), 한 로고만 크거나 작아 보이면 그 img에 `data-optical="0.8"`. 로고 파일의 여백은 먼저 `images.py trim`으로 잘라 낸다.
 - 도넛: `<div class="donut" style="width:52px;height:52px" data-donut='[["A",55,"var(--tone-2)"],["",45,"var(--fill)"]]'><div class="svg-host"></div></div>`
