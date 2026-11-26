@@ -7,7 +7,8 @@ usage: python pdf.py [deck] [--out FILE] [--skip 2,7,closing] [--query lang=kr]
   --query added to the deck address (e.g. lang=kr for a deck that switches language by ?lang=)
 One page per slide (1280×720), animations at their end state (?static).
 Full-screen video slides (.video-full) are left out, and so are slides marked "이 장 PDF에서 빼기" in the deck's
-review mode (assets/review.js); product-card clips show their photo.
+review mode and slides hidden in the G overview (both in assets/review.js); product-card clips show their photo.
+--skip numbers count the slides on show (hidden ones left out), as the deck's counter does.
 Warns about slides whose content runs past the page area — the PDF cuts that part off.
 """
 import argparse
@@ -15,7 +16,7 @@ import base64
 import json
 from pathlib import Path
 
-from deckutil import Chromium, deck_root, find_html, overflow, read_js_data
+from deckutil import Chromium, deck_root, find_html, hidden_ids, overflow, read_js_data
 
 # before the deck's scripts run: motion.js may set window.MOTION, the engine then sees no clips and keeps the photos
 NO_MOTION = "Object.defineProperty(window, 'MOTION', {get: function () { return {}; }, set: function () {}});"
@@ -32,9 +33,10 @@ body>*:not(.stage){display:none!important}
 """
 PREPARE = """(async () => {
   const skip = %s;
-  let cut = 0;
-  document.querySelectorAll('.slide').forEach((s, k) => {
-    if (s.querySelector('.video-full') || skip.includes(String(k + 1)) || skip.includes(s.dataset.src)) { s.remove(); cut++; }
+  let cut = 0, n = 0;
+  document.querySelectorAll('.slide').forEach(s => {
+    const k = s.classList.contains('is-hidden') ? 0 : ++n;   // hidden in the G overview: no number, left out
+    if (!k || s.querySelector('.video-full') || skip.includes(String(k)) || skip.includes(s.dataset.src)) { s.remove(); cut++; }
     else s.classList.add('active');
   });
   document.querySelectorAll('img[loading]').forEach(i => i.loading = 'eager');
@@ -74,7 +76,8 @@ def main():
     root = deck_root(html)
     review = html.parent / "assets" / "review.js"
     marked = read_js_data(review).get("nopdf", []) if review.exists() else []
-    skip += marked
+    hidden = hidden_ids(html)
+    skip += marked + hidden
     out = Path(a.out) if a.out else root / (root.name + ".pdf")
     # file access: the deck's own pictures may be read back from a canvas (JPEG step)
     with Chromium(size=(1280, 720), args=("--allow-file-access-from-files",)) as c:
@@ -89,6 +92,8 @@ def main():
                                          out.stat().st_size / 1e6))
     if marked:
         print("검수에서 'PDF에서 빼기'로 표시한 장:", ", ".join(marked))
+    if hidden:
+        print("G 개요에서 숨긴 장:", ", ".join(hidden))
     for n, sid, down, side, what in overflow(html, a.query):
         print("WARN slide %d (%s): %s runs past the page area (%dpx below, %dpx right) — cut off in the PDF" % (n, sid, what, down, side))
 

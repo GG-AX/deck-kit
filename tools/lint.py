@@ -81,8 +81,12 @@ if "assets/review.js" not in html:
     add("Review", "WARN", 'the deck does not load assets/review.js — saved review pins will not show; add <script src="assets/review.js"></script> after notes.js (KIT steps/feedback.md 예전 키트로 만든 덱)')
 if (P / "assets" / "review.js").exists():
     rv = read_js_data(P / "assets" / "review.js")
-    gone = sorted({p.get("slide") for p in rv.get("pins", []) if p.get("slide") not in sl} | {k for k in rv.get("nopdf", []) if k not in sl})
-    add("Review", "WARN" if gone else "OK", "review pins / PDF marks on slides not in the deck: %s" % (gone or "none"))
+    gone = sorted({p.get("slide") for p in rv.get("pins", []) if p.get("slide") not in sl} |
+                  {k for k in rv.get("nopdf", []) + rv.get("hidden", []) if k not in sl})
+    add("Review", "WARN" if gone else "OK", "review pins / PDF marks / hidden marks on slides not in the deck: %s" % (gone or "none"))
+    hid = [k for k in rv.get("hidden", []) if k in sl]
+    if hid:
+        add("Review", "INFO", "slides hidden in the G overview (out of the flow, shots and PDF; Layout numbers count the rest): %s" % hid)
     add("Review", "INFO", "open review pins: %d (tools/review.py)" % sum(not p.get("done") for p in rv.get("pins", [])))
 
 # 4. deck scripts and data

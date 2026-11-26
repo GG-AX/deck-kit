@@ -7,6 +7,9 @@
 2. 슬라이드 넘기기
    키보드 → (다음)  ← (이전)   또는 화면 아래 NEXT / PREV 버튼
    F : 전체 화면     G : 전체 슬라이드 보기     Enter : 영상 재생
+   발표에서 뺄 장은 G(전체 슬라이드 보기)에서 그 장의 [숨기기]를 누르세요. 지우지 않고 꺼 두는 것이라
+   (PowerPoint 슬라이드 숨기기와 같음) 넘길 때·장 번호·PDF에서 빠지고, [보이기]로 되돌립니다.
+   처음 한 번은 assets 폴더를 고르라는 창이 뜹니다(4번과 같은 방법). 그다음부터는 자동으로 저장됩니다.
 
 3. 발표자 스크립트 보기
    P 키를 누르면 스크립트 창이 따로 열립니다.
@@ -135,6 +138,8 @@
 How to use (English)
 1. Open the presentation .html with Edge or Chrome (double-click).
 2. Arrow keys or NEXT/PREV to move. F = full screen, G = overview, Enter = play video.
+   To leave a slide out without deleting it (like PowerPoint's Hide Slide), press G and click [숨기기] (Hide)
+   on it: it is skipped, not counted and left out of the PDF; [보이기] (Show) brings it back. Saved like the script.
 3. Press P for the presenter window with the script.
 4. Edit the script there. The first time, click [스크립트 저장] (Save) and choose the assets folder;
    after that every edit saves by itself. The previous script is kept in assets/notes_backup (last 20).

@@ -17,7 +17,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from deckutil import browser_cli, count_slides, deck_root, find_browser, find_html
+from deckutil import browser_cli, count_slides, deck_root, find_browser, find_html, hidden_ids
 
 
 def main():
@@ -35,7 +35,7 @@ def main():
     html = find_html(a.deck)
     out = Path(a.out) if a.out else deck_root(html) / "work" / "shots"
     out.mkdir(parents=True, exist_ok=True)
-    n = count_slides(html)
+    n = count_slides(html, shown=True)                  # slides hidden in the G overview are not on show: not captured
     last = min(a.last or n, n)
     find_browser()                                       # once, before the threads (Playwright is not thread-safe)
 
@@ -56,6 +56,9 @@ def main():
 
     saved = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(html.stat().st_mtime))
     print("%s (saved %s) — %d slides → %s" % (html.name, saved, n, out))
+    hid = hidden_ids(html)
+    if hid:
+        print("숨긴 장(G 개요) %d개는 찍지 않음 — 번호는 화면 번호: %s" % (len(hid), ", ".join(hid)))
     failed = []
     with ThreadPoolExecutor(a.jobs) as ex:
         for k, f, errors in ex.map(one, range(a.first, last + 1)):

@@ -10,7 +10,8 @@ note, an empty one is dropped; typing stays in the note; pins keep their place w
 mark; saving merges with the file (done/reply from the file stay, a pin number taken there meanwhile is renumbered
 and later edits go to the renumbered pin) and backs it up; leaving with unsaved changes warns, and they survive a
 reload; the colour pick (색) changes the whole deck at once, draws the measured charts again and saves itself;
-?static (screenshots, PDF) shows no review bar.
+?static (screenshots, PDF) shows no review bar. Hidden slides (G overview → 숨기기/보이기, saved in review.js "hidden"):
+out of the count, the flow and print, the tile stays marked, they come back, and ?static #n counts the slides on show.
 """
 import argparse
 import json
@@ -192,12 +193,67 @@ def main():
         e.key("r", "KeyR")
         check("it is saved when review mode opens again", wait(lambda: disk()["nopdf"] == []), disk()["nopdf"])
 
+        # G overview: hide a slide like PowerPoint's Hide Slide — out of the count and the flow, saved in review.js
+        e.key("r", "KeyR")   # review mode off
+        e.ev("location.hash='#1'")
+        time.sleep(0.4)
+        n0, hid = len(ids), ids[1]
+        ctr = "document.getElementById('ctr').textContent"
+        tile = "document.querySelectorAll('#overview .tile')[%d]"
+        e.key("g", "KeyG")
+        e.ev((tile % 1) + ".querySelector('.hide').click()")
+        check("숨기기 takes the slide out of the count", wait(lambda: e.ev(ctr) == "1 / %d" % (n0 - 1)), e.ev(ctr))
+        check("the hidden slide saves by itself (review.js hidden)", wait(lambda: disk().get("hidden") == [hid]), disk().get("hidden"))
+        check("its tile stays in the overview, marked 숨김", e.ev("(t => t.classList.contains('hid') && t.querySelector('b').textContent === '숨김')(%s)" % (tile % 1)))
+        check("the next tile is numbered 02", e.ev((tile % 2) + ".querySelector('b').textContent") == "02", e.ev((tile % 2) + ".querySelector('b').textContent"))
+        check("the review pins stay", sorted(pins()) == [1, 2, 3, 4], sorted(pins()))
+        e.key("Escape")
+        e.key("ArrowRight")
+        check("→ skips the hidden slide", e.ev("document.querySelector('.slide.active').dataset.src") == ids[2], e.ev("document.querySelector('.slide.active').dataset.src"))
+        hs = "document.querySelector('.slide[data-src=%s]')" % json.dumps(hid)
+        check("on screen the hidden slide is laid out but never shown", e.ev("(s => getComputedStyle(s).display !== 'none' && !s.classList.contains('active') && s.offsetWidth > 0)(%s)" % hs))
+        e.send("Emulation.setEmulatedMedia", media="print")
+        check("printing leaves the hidden slide out", e.ev("getComputedStyle(%s).display" % hs) == "none")
+        e.send("Emulation.setEmulatedMedia", media="")
+        e.key("g", "KeyG")
+        e.ev((tile % 1) + ".querySelector('.hide').click()")
+        check("보이기 brings it back (the slide on screen is 3 again)", wait(lambda: e.ev(ctr) == "3 / %d" % n0) and wait(lambda: disk().get("hidden") == []), (e.ev(ctr), disk().get("hidden")))
+        check("the slide on screen stays the same", e.ev("document.querySelector('.slide.active').dataset.src") == ids[2])
+        # hiding the slide on screen: the next one on show takes its place, the hidden one is no longer active
+        e.ev((tile % 2) + ".querySelector('.hide').click()")
+        check("hiding the slide on screen moves to the next one", wait(lambda: e.ev("document.querySelector('.slide.active').dataset.src") == ids[3])
+              and e.ev("document.querySelectorAll('.slide.active').length") == 1 and e.ev(ctr) == "3 / %d" % (n0 - 1), (e.ev(ctr), e.ev("[...document.querySelectorAll('.slide.active')].map(s => s.dataset.src)")))
+        check("that is saved too", wait(lambda: disk().get("hidden") == [ids[2]]), disk().get("hidden"))
+        e.ev((tile % 2) + ".querySelector('.hide').click()")
+        check("and 보이기 brings it back (nothing left unsaved)", wait(lambda: disk().get("hidden") == [] and draft() is None), (disk().get("hidden"), draft()))
+        e.key("Escape")
+
         e.ev("localStorage.clear()")
         e.open("about:blank")
         e.open(html.as_uri() + "?static#%d" % k)
         e.ev("window.showDirectoryPicker=function(){return new Promise(function(){})}")   # the folder dialog would wait forever
         e.key("r", "KeyR")
         check("?static (screenshots, PDF) shows no review bar", e.ev("getComputedStyle(document.getElementById('rvbar')).display") == "none")
+        # a review.js with a hidden slide: #2 is the second slide on show (shots.py and pdf.py count the same way)
+        sid = e.send("Page.addScriptToEvaluateOnNewDocument", source="(function(){var v;Object.defineProperty(window,'DECK_REVIEW',"
+                     "{configurable:true,get:function(){return v},set:function(x){v=x||{};v.hidden=[%s];}});})();" % json.dumps(ids[1]))
+        e.open("about:blank")
+        e.open(html.as_uri() + "?static#2")
+        check("?static #2 with slide 2 hidden is the next slide", e.ev("document.querySelector('.slide.active').dataset.src") == ids[2] and
+              e.ev("document.getElementById('ctr').textContent") == "2 / %d" % (len(ids) - 1), e.ev("document.getElementById('ctr').textContent"))
+        e.send("Page.removeScriptToEvaluateOnNewDocument", identifier=sid["identifier"])
+        # a deck opened with a chart slide hidden: its treemap and logos are measured all the same (보이기 needs no redraw)
+        tm = next((i for i in ids if 'data-treemap' in text.split('data-src="%s"' % i, 1)[1].split("<section", 1)[0]), None)
+        if tm:
+            sid = e.send("Page.addScriptToEvaluateOnNewDocument", source="(function(){var v;Object.defineProperty(window,'DECK_REVIEW',"
+                         "{configurable:true,get:function(){return v},set:function(x){v=x||{};v.hidden=[%s];}});})();" % json.dumps(tm))
+            e.open("about:blank")
+            e.open(html.as_uri() + "#1")
+            sel = "document.querySelector('.slide[data-src=%s]')" % json.dumps(tm)
+            ok = lambda: e.ev("(s => s.querySelector('[data-treemap]').children.length > 0 && ![...s.querySelectorAll('[data-treemap] *')].some(x => /NaN/.test(x.getAttribute('style') || '')) && "
+                              "[...s.querySelectorAll('[data-logo-area] img')].every(i => i.getBoundingClientRect().width > 0))(%s)" % sel)
+            check("a hidden chart slide is still measured (treemap, logo sizes)", wait(ok), tm)
+            e.send("Page.removeScriptToEvaluateOnNewDocument", identifier=sid["identifier"])
         e.ev("localStorage.clear()")
     print("%d/%d passed" % (sum(results), len(results)))
     raise SystemExit(0 if all(results) else 1)

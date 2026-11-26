@@ -458,24 +458,27 @@
   }
 
   /* ---------- deck ---------- */
-  var deck, slides, idx = 0, presenter = null, t0 = Date.now();
+  // allSlides = every slide in the HTML; slides = the ones on show (hidden slides — G overview — are left out of the
+  // flow, the numbering, the presenter window, screenshots and the PDF)
+  var deck, slides, allSlides = [], idx = 0, presenter = null, t0 = Date.now();
   function title(s) { return s.getAttribute("data-title") || ""; }
   function chapter(s) { return s.getAttribute("data-chapter") || ""; }
   function fit() { var s = Math.min(innerWidth / 1280, (innerHeight - 92) / 720) * 0.98; deck.style.transform = "scale(" + Math.max(0.2, s) + ")"; }
   function playMedia() {
-    slides.forEach(function (s, k) {
+    allSlides.forEach(function (s) {   // hidden slides too: a slide hidden while its video plays is paused
+      var cur = s === slides[idx];
       s.querySelectorAll("video").forEach(function (v) {
         var player = v.closest(".vbox");
-        if (k === idx && !player && !STATIC) {   // ?static (screenshots): videos stay on their poster
+        if (cur && !player && !STATIC) {   // ?static (screenshots): videos stay on their poster
           if (v.getAttribute("preload") === "none") v.setAttribute("preload", "auto");
           var p = v.play(); if (p && p.catch) p.catch(function () {});
-        } else if (k !== idx && !v.paused) { v.pause(); }
+        } else if (!cur && !v.paused) { v.pause(); }
       });
     });
   }
   function render() {
-    slides.forEach(function (s, k) {
-      var on = k === idx;
+    allSlides.forEach(function (s) {   // a slide hidden while on screen loses "active" too
+      var on = s === slides[idx];
       if (on && !s.classList.contains("active")) { void s.offsetWidth; s.classList.add("active"); countUp(s); }
       else if (!on) s.classList.remove("active");
     });
@@ -508,11 +511,61 @@
     o.classList.toggle("open", open);
     if (!open) return;
     var g = o.querySelector(".ov"); g.innerHTML = "";
-    slides.forEach(function (s, k) {
-      var t = el("div", "tile" + (k === idx ? " on" : ""), "<b>" + String(k + 1).padStart(2, "0") + "</b><div>" + esc(title(s)) + "</div><span>" + esc(chapter(s)) + "</span>");
-      t.onclick = function () { toggleOverview(false); go(k); };
+    allSlides.forEach(function (s) {   // hidden slides keep their tile (dimmed), so they can be shown again
+      var k = slides.indexOf(s), hid = k < 0, src = s.getAttribute("data-src");
+      var t = el("div", "tile" + (k === idx ? " on" : "") + (hid ? " hid" : ""), "<b>" + (hid ? "숨김" : String(k + 1).padStart(2, "0")) + "</b><div>" +
+        esc(title(s)) + "</div><span>" + esc(chapter(s)) + '</span><button class="hide" type="button">' + (hid ? "보이기" : "숨기기") + "</button>");
+      t.title = hid ? "숨긴 장 — 발표·장 번호·PDF·캡처에서 빠집니다" : "";
+      t.onclick = function () { if (!hid) { toggleOverview(false); go(k); } };
+      t.querySelector(".hide").onclick = function (e) { e.stopPropagation(); toggleHidden(src); };
       g.appendChild(t);
     });
+    rvStatus();
+  }
+
+  /* ---------- hidden slides (like PowerPoint's Hide Slide): G overview → 숨기기 / 보이기 on a tile ----------
+     The slide stays in the HTML; its id is kept in assets/review.js ("hidden", next to "nopdf"), saved like the review
+     notes (by itself once the assets folder is known). tools/pdf.py, shots.py, review.py and lint.py read the same list.
+     On screen a hidden slide stays laid out like any slide not shown (charts, treemaps and logos keep their measured
+     sizes, so 보이기 needs no redraw); only printing drops it (engine.css @media print). */
+  function hiddenIds() { return rvIds(RV.hidden, rvEdits.hidden); }
+  function applyHidden() {   // which slides are on show; the current slide stays (or the next one on show takes its place)
+    var off = hiddenIds(), cur = slides && slides[idx];
+    allSlides.forEach(function (s) { s.classList.toggle("is-hidden", off.indexOf(s.getAttribute("data-src")) >= 0); });
+    slides = allSlides.filter(function (s) { return !s.classList.contains("is-hidden"); });
+    if (!slides.length) {   // every slide hidden (a hand-edited file): show them all rather than an empty deck
+      allSlides.forEach(function (s) { s.classList.remove("is-hidden"); });
+      slides = allSlides.slice();
+    }
+    if (!cur) return;
+    var at = allSlides.indexOf(cur), k = 0;
+    while (k < slides.length - 1 && allSlides.indexOf(slides[k]) < at) k++;
+    idx = k;
+  }
+  function buildDots() {
+    var dots = document.getElementById("dots"), prev = null;
+    dots.innerHTML = "";
+    slides.forEach(function (s, k) {
+      if (prev !== null && chapter(s) !== prev) dots.appendChild(el("i", "ch"));
+      var d = el("i"); d.setAttribute("data-k", k); d.title = (k + 1) + ". " + title(s); d.onclick = function () { go(k); };
+      dots.appendChild(d); prev = chapter(s);
+    });
+  }
+  function syncHidden() {   // after any change of the list (a click here, or the file merged on save)
+    if (!deck) return;
+    var was = slides.map(function (s) { return s.getAttribute("data-src"); }).join("|");
+    applyHidden();
+    if (slides.map(function (s) { return s.getAttribute("data-src"); }).join("|") === was) return;
+    buildDots(); render();
+    if (document.getElementById("overview").classList.contains("open")) toggleOverview(true);
+  }
+  function toggleHidden(src) {
+    var on = hiddenIds().indexOf(src) < 0;
+    if (on && slides.length <= 1) return;   // the last slide on show stays
+    rvEdits.hidden[src] = on;
+    rvKeep();
+    // the first time, the click asks for the assets folder (the browser needs a click for that); after that it saves by itself
+    if (!autoDir && window.showDirectoryPicker && !STATIC) saveStore(window, RVSTORE);
   }
 
   /* ---------- presenter notes: editable in the presenter window, saved back into assets/notes.js ----------
@@ -553,13 +606,13 @@
     presStatus();
   }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
-  function bySlide(o) {   // slide order; entries of slides taken out of the deck are kept at the end
+  function bySlide(o) {   // slide order (hidden slides too); entries of slides taken out of the deck are kept at the end
     var r = {};
-    slides.forEach(function (s) { var k = s.getAttribute("data-src"); if (o[k]) r[k] = o[k]; });
+    allSlides.forEach(function (s) { var k = s.getAttribute("data-src"); if (o[k]) r[k] = o[k]; });
     for (var k in o) if (!(k in r)) r[k] = o[k];
     return r;
   }
-  function isSlide(k) { return slides.some(function (s) { return s.getAttribute("data-src") === k; }); }
+  function isSlide(k) { return allSlides.some(function (s) { return s.getAttribute("data-src") === k; }); }
   var NOTESTORE = {
     file: "notes.js", global: "DECK_NOTES", what: "스크립트",
     win: function () { return presenter && !presenter.closed ? presenter : window; },
@@ -803,12 +856,12 @@
      records what was under the click ("at"), so "this number" is clear to the agent. Applied pins are marked done with
      the agent's reply and stay, dimmed, under "지난 의견 보기". "이 장 PDF에서 빼기" marks are read by tools/pdf.py.
      Nothing is built until R is pressed, so slides and screenshots stay exactly as they were. */
-  var RV = window.DECK_REVIEW || { saved: "", next: 1, pins: [], nopdf: [] };
+  var RV = window.DECK_REVIEW || { saved: "", next: 1, pins: [], nopdf: [], hidden: [] };
   var RV_SHOT = /[?&]review\b/.test(location.search);   // screenshots for the agent: open pins drawn, nothing else
-  var RVDRAFT = KEY + "|review-draft", rvEdits = { pins: {}, nopdf: {} }, rvDirty = false, reviewing = false, rvOpen = null, rvDrag = null;
+  var RVDRAFT = KEY + "|review-draft", rvEdits = { pins: {}, nopdf: {}, hidden: {} }, rvDirty = false, reviewing = false, rvOpen = null, rvDrag = null;
   try {   // pin edits made here and not saved yet (by pin id; null = deleted), kept on top of whatever review.js holds
     var rd = JSON.parse(localStorage.getItem(RVDRAFT) || "null");
-    if (rd && rd.pins) { rvEdits = rd; rvDirty = true; }
+    if (rd && rd.pins) { rvEdits = rd; rvEdits.nopdf = rd.nopdf || {}; rvEdits.hidden = rd.hidden || {}; rvDirty = true; }   // drafts from older engines have no "hidden"
   } catch (e) {}
 
   /* colour preset (review bar "색"): one of the theme files in assets/themes, or none = the engine's neutral colours.
@@ -844,9 +897,9 @@
     for (var id in rvEdits.pins) { var e = rvEdits.pins[id]; if (e && e.fresh) out.push(e); }   // edits of a pin gone from the file are dropped
     return out;
   }
-  function rvNopdf(base, edits) {   // slide ids, in slide order
+  function rvIds(base, edits) {   // a list of slide ids from the file (nopdf, hidden) + the changes made here, in slide order
     var s = {};
-    edits = edits || rvEdits.nopdf;
+    edits = edits || {};
     (base || []).forEach(function (k) { s[k] = 1; });
     for (var k in edits) { if (edits[k]) s[k] = 1; else delete s[k]; }
     return Object.keys(bySlide(s));
@@ -862,9 +915,9 @@
     else rvEdits.pins[id] = Object.assign(cur || { id: id }, fields);
   }
   function rvKeep(noDraw) {   // noDraw: typing a note (redrawing is not needed, and saving waits a little longer)
-    rvDirty = Object.keys(rvEdits.pins).length + Object.keys(rvEdits.nopdf).length > 0 || rvEdits.theme !== undefined;
+    rvDirty = Object.keys(rvEdits.pins).length + Object.keys(rvEdits.nopdf).length + Object.keys(rvEdits.hidden).length > 0 || rvEdits.theme !== undefined;
     try { if (rvDirty) localStorage.setItem(RVDRAFT, JSON.stringify(rvEdits)); else localStorage.removeItem(RVDRAFT); } catch (e) {}
-    if (!noDraw) rvDraw();
+    if (!noDraw) { syncHidden(); rvDraw(); }
     rvSync();
     if (rvDirty) autoSave(RVSTORE, noDraw ? 2000 : 600);
   }
@@ -893,12 +946,12 @@
         if (byId[n.id]) n.id = RVSTORE.renum[id] = max + 1;   // that number was taken in the file meanwhile
         max = Math.max(max, n.id); byId[n.id] = 1; out.push(n);
       }
-      return { next: max + 1, pins: out.sort(function (a, b) { return a.id - b.id; }), nopdf: rvNopdf(disk.nopdf, snap.nopdf),
-               theme: snap.theme !== undefined ? snap.theme : disk.theme };
+      return { next: max + 1, pins: out.sort(function (a, b) { return a.id - b.id; }), nopdf: rvIds(disk.nopdf, snap.nopdf),
+               hidden: rvIds(disk.hidden, snap.hidden), theme: snap.theme !== undefined ? snap.theme : disk.theme };
     },
     all: function () {
-      return { next: rvNextId(), pins: rvPins().map(function (p) { var n = Object.assign({}, p); delete n.fresh; return n; }), nopdf: rvNopdf(RV.nopdf),
-               theme: rvEdits.theme !== undefined ? rvEdits.theme : RV.theme };
+      return { next: rvNextId(), pins: rvPins().map(function (p) { var n = Object.assign({}, p); delete n.fresh; return n; }), nopdf: rvIds(RV.nopdf, rvEdits.nopdf),
+               hidden: hiddenIds(), theme: rvEdits.theme !== undefined ? rvEdits.theme : RV.theme };
     },
     foreign: function (disk) { var ps = disk.pins || []; return ps.length && !ps.some(function (p) { return isSlide(p.slide); }); },
     saved: function (data, snap) {   // what changed while saving stays unsaved; a new pin that was saved is now a pin of the file
@@ -915,6 +968,7 @@
         else if (cur) { cur = Object.assign({}, cur, { id: nid }); delete cur.fresh; rvEdits.pins[nid] = cur; }
       }
       for (id in snap.nopdf) if (rvEdits.nopdf[id] === snap.nopdf[id]) delete rvEdits.nopdf[id];
+      for (id in snap.hidden) if (rvEdits.hidden[id] === snap.hidden[id]) delete rvEdits.hidden[id];
       if (rvEdits.theme === snap.theme) delete rvEdits.theme;
       rvKeep();
     },
@@ -966,7 +1020,7 @@
     return l;
   }
   function rvDraw() {
-    var pins = rvPins(), off = rvNopdf(RV.nopdf);
+    var pins = rvPins(), off = rvIds(RV.nopdf, rvEdits.nopdf);
     slides.forEach(function (s) {
       var src = s.getAttribute("data-src"), l = rvLayer(s);
       l.innerHTML = (off.indexOf(src) >= 0 ? '<div class="rv-nopdf">PDF에서 뺌</div>' : "") + pins.filter(function (p) { return p.slide === src; }).map(function (p) {
@@ -1025,16 +1079,19 @@
     if (!reviewing) return;
     var src = slides[idx].getAttribute("data-src"), open = rvPins().filter(function (p) { return !p.done; });
     document.getElementById("rvn").textContent = "의견 " + open.length + "개 (이 장 " + open.filter(function (p) { return p.slide === src; }).length + ")";
-    document.getElementById("rvpdf").checked = rvNopdf(RV.nopdf).indexOf(src) >= 0;
+    document.getElementById("rvpdf").checked = rvIds(RV.nopdf, rvEdits.nopdf).indexOf(src) >= 0;
     rvStatus();
   }
-  function rvStatus(msg, ok) {
-    var st = document.getElementById("rvst");
-    if (!st) return;
-    if (msg) { st.textContent = msg; st.className = ok ? "ok" : ""; return; }
-    st.className = rvDirty ? "dirty" : "";
-    st.textContent = rvDirty ? (autoDir ? "곧 자동 저장" : "[저장]을 한 번 누르면 그다음부터 자동으로 저장됩니다") :
-      RV.saved ? "저장됨 " + new Date(RV.saved).toLocaleTimeString() : autoDir ? "메모는 자동으로 저장됩니다" : "";
+  function rvStatus(msg, ok) {   // the review bar (rvst) and the overview (ovst, hidden slides) share review.js
+    [["rvst", "[저장]을 한 번 누르면 그다음부터 자동으로 저장됩니다", "메모는 자동으로 저장됩니다"],
+     ["ovst", "아직 저장 안 함 — 숨기기·보이기를 누르면 assets 폴더를 고르는 창이 뜹니다", ""]].forEach(function (x) {
+      var st = document.getElementById(x[0]);
+      if (!st) return;
+      if (msg) { st.textContent = msg; st.className = ok ? "ok" : ""; return; }
+      st.className = rvDirty ? "dirty" : "";
+      st.textContent = rvDirty ? (autoDir ? "곧 자동 저장" : x[1]) :
+        RV.saved ? "저장됨 " + new Date(RV.saved).toLocaleTimeString() : autoDir ? x[2] : "";
+    });
   }
   function toggleReview(on) {
     reviewing = on != null ? on : !reviewing;
@@ -1107,7 +1164,7 @@
       '<div class="overlay" id="overlay"><div class="ob"><b></b><span class="sp"></span><a href="#" target="_blank" rel="noopener">Open in new tab ↗</a>' +
       '<button id="closeOverlay">Close ✕ (Esc)</button></div><div style="position:relative;flex:1;display:flex"><iframe title="Report"></iframe>' +
       '<div class="loading">LOADING REPORT…</div></div></div>' +
-      '<div class="overview" id="overview"><div class="keys">' + KEYS + ' · Esc close</div><div class="ov"></div></div>');
+      '<div class="overview" id="overview"><div class="keys">' + KEYS + ' · Esc close · 숨기기 = 발표·PDF에서 빼기<span id="ovst"></span></div><div class="ov"></div></div>');
   }
 
   function init() {
@@ -1116,13 +1173,9 @@
     shader(document.getElementById("bg"));
     renderBestSellers(); renderBars(); renderLines(); renderStacks(); renderDonuts(); renderTreemaps(); setupPlayers();
     fontsReady().then(function () { renderCollage(); renderLogoAreas(); });   // both size to their box, which text above it (web fonts) can still move
-    slides = Array.prototype.slice.call(deck.querySelectorAll(":scope > .slide"));
-    var dots = document.getElementById("dots"), prev = null;
-    slides.forEach(function (s, k) {
-      if (prev !== null && chapter(s) !== prev) dots.appendChild(el("i", "ch"));
-      var d = el("i"); d.setAttribute("data-k", k); d.title = (k + 1) + ". " + title(s); d.onclick = function () { go(k); };
-      dots.appendChild(d); prev = chapter(s);
-    });
+    allSlides = Array.prototype.slice.call(deck.querySelectorAll(":scope > .slide"));
+    slides = null; applyHidden();
+    buildDots();
     document.querySelectorAll("[data-report]").forEach(function (b) {
       b.addEventListener("click", function () { openReport(b.getAttribute("data-report"), b.getAttribute("data-name")); });
     });

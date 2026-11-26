@@ -92,8 +92,23 @@ def deck_root(html):
     return pres.parent if pres.name.lower() == "presentation" else pres
 
 
-def count_slides(html):
-    return len(SLIDE_RE.findall(Path(html).read_text(encoding="utf-8")))
+def count_slides(html, shown=False):
+    """Slides in the HTML; shown=True leaves out the slides hidden in the G overview (what #1…#n reach, as the engine)."""
+    n = len(SLIDE_RE.findall(Path(html).read_text(encoding="utf-8")))
+    return n - len(hidden_ids(html)) if shown else n
+
+
+def hidden_ids(html):
+    """Slides hidden in the G overview (assets/review.js "hidden") — still in the HTML, left out of the flow, shots and PDF."""
+    rv = Path(html).parent / "assets" / "review.js"
+    ids = slide_ids(html)
+    hid = [k for k in (read_js_data(rv).get("hidden", []) if rv.exists() else []) if k in ids]
+    return [] if set(hid) >= set(ids) else hid   # every slide hidden (e.g. two windows): the engine shows them all — so do the tools
+
+
+# before the deck's scripts run: review.js loads with no hidden slides, so #1…#n reach every slide (used_assets.py)
+SHOW_HIDDEN = ("(function(){var v;Object.defineProperty(window,'DECK_REVIEW',{configurable:true,get:function(){return v},"
+               "set:function(x){v=x;if(v)v.hidden=[];}});})();")
 
 
 def slide_ids(html):
@@ -220,7 +235,7 @@ class Chromium:
 OVERFLOW_JS = r"""(async () => {
   await document.fonts.ready;
   await new Promise(r => setTimeout(r, 800));   // charts and treemaps draw after fonts and logos
-  return [...document.querySelectorAll('.slide')].map((s, k) => {
+  return [...document.querySelectorAll('.slide:not(.is-hidden)')].map((s, k) => {   // numbered as on screen (hidden slides left out)
     const p = s.querySelector('.page') || s, b = p.getBoundingClientRect(), z = s.getBoundingClientRect().width / 1280;
     let down = 0, side = 0, what = '';
     p.querySelectorAll('*').forEach(e => {

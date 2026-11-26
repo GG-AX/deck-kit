@@ -88,8 +88,8 @@
 | 이름 | 하는 일 |
 | --- | --- |
 | `DECK_ENGINE.version` | 엔진 버전("1.8") — 시험한 버전과 대조할 때 |
-| `DECK_ENGINE.go(n)` | n번째 장으로(1부터) |
-| `DECK_ENGINE.index()` | 지금 장 번호(1부터) |
+| `DECK_ENGINE.go(n)` | n번째 장으로(1부터 — G 개요에서 숨긴 장은 세지 않는다, 화면 번호와 같음) |
+| `DECK_ENGINE.index()` | 지금 장 번호(1부터 — 숨긴 장은 세지 않는다) |
 | `DECK_ENGINE.redraw()` | 칸 크기를 재서 그리는 부품(누적 막대 라벨·트리맵·로고 크기)을 다시 잰다 — 글자나 보이는 상태를 바꾼 뒤(언어 전환 등) |
 | `document` 이벤트 `deck:slide` | 장이 바뀔 때마다, `e.detail = {index, id}`(id = `data-src`) |
 

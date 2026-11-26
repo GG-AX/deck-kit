@@ -1,7 +1,7 @@
 """Which files in presentation\\assets does the deck actually use?
 
 usage: python used_assets.py [deck] [--move]
-used = files the browser loads while every slide is shown (headless Chromium)
+used = files the browser loads while every slide is shown (headless Chromium) — slides hidden in the G overview too
      + files named in the deck: HTML src/href/poster/data-report, every "assets/…" path in the deck's
        data scripts (data.js, motion.js, …), url() in engine.css/deck.css
      + always: the engine files, notes.js, review.js and their backups, every font and its licence
@@ -17,7 +17,7 @@ import urllib.parse
 from pathlib import Path
 
 import deckutil
-from deckutil import Chromium, count_slides, deck_root, find_html
+from deckutil import SHOW_HIDDEN, Chromium, count_slides, deck_root, find_html
 
 ALWAYS = {"assets/engine.js", "assets/engine.css", "assets/deck.css", "assets/notes.js", "assets/review.js"}
 SAVED = ("assets/notes_backup/", "assets/review_backup/")   # earlier saves of the script / review notes, kept by the engine
@@ -26,6 +26,8 @@ SAVED = ("assets/notes_backup/", "assets/review_backup/")   # earlier saves of t
 def dynamic(html, pres):
     with Chromium(args=["--autoplay-policy=no-user-gesture-required"]) as e:
         e.send("Network.enable")
+        e.send("Page.enable")
+        e.send("Page.addScriptToEvaluateOnNewDocument", source=SHOW_HIDDEN)   # hidden slides keep their files
         e.open(html.as_uri() + "#1")
         time.sleep(2)
         playing = {}
