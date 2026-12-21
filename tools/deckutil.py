@@ -123,6 +123,10 @@ def read_js_data(path):
     return json.loads(t[start:t.rindex("}") + 1])
 
 
+# Mac: without these, each headless start asks for the "Chromium Safe Storage" keychain password (12/21)
+MAC_FLAGS = ["--use-mock-keychain", "--password-store=basic"] if sys.platform == "darwin" else []
+
+
 def browser_cli(url, *args, size="1600,900", budget=15000, timeout=180):
     """One-shot headless Chromium (e.g. --screenshot=FILE or --dump-dom). Returns (stdout, console error lines).
     GPU rasterization is off: on the GPU, scaled-down images (the top-bar logo, logo grids) came out a little different
@@ -130,7 +134,7 @@ def browser_cli(url, *args, size="1600,900", budget=15000, timeout=180):
     prof = tempfile.mkdtemp(prefix="deckkit_edge_")
     try:
         r = subprocess.run([find_browser(), "--headless=new", "--disable-gpu-sandbox", "--disable-gpu-rasterization",
-                            "--hide-scrollbars", "--mute-audio",
+                            "--hide-scrollbars", "--mute-audio", *MAC_FLAGS,
                             "--no-first-run", "--user-data-dir=" + prof, "--window-size=" + size,
                             "--virtual-time-budget=%d" % budget, "--enable-logging=stderr", "--v=0", *args, url],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
@@ -147,7 +151,7 @@ class Chromium:
         import websocket
         self.prof = tempfile.mkdtemp(prefix="deckkit_cdp_")
         self.proc = subprocess.Popen([find_browser(), "--headless=new", "--remote-debugging-port=0", "--no-first-run",
-                                      "--hide-scrollbars", "--mute-audio", "--user-data-dir=" + self.prof,
+                                      "--hide-scrollbars", "--mute-audio", *MAC_FLAGS, "--user-data-dir=" + self.prof,
                                       "--window-size=%d,%d" % size, *args, "about:blank"],
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         port_file = Path(self.prof) / "DevToolsActivePort"   # the browser writes the port it picked here
